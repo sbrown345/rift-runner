@@ -1,0 +1,4 @@
+project.manifest = manifest.xml
+project.typecheck = 0
+# Scripted run that prints every draw call, for tools/trace2png.ts.
+base.excludeAnnotations = notrace

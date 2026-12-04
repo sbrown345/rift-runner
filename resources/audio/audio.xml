@@ -1,0 +1,27 @@
+<resources>
+    <!-- Rendered by tools/mksound.ts. All WAV. The Opus copy of the music is for the benchmark. -->
+    <audio id="start" filename="start.wav" />
+    <audio id="pad" filename="pad.wav" />
+    <audio id="mult" filename="mult.wav" />
+    <audio id="hit" filename="hit.wav" />
+    <audio id="wrecked" filename="wrecked.wav" />
+    <audio id="best" filename="best.wav" />
+    <audio id="scrape" filename="scrape.wav" />
+    <audio id="boost" filename="boost.wav" />
+    <audio id="pause" filename="pause.wav" />
+    <audio id="resume" filename="resume.wav" />
+    <audio id="crys0" filename="crys0.wav" />
+    <audio id="crys1" filename="crys1.wav" />
+    <audio id="crys2" filename="crys2.wav" />
+    <audio id="crys3" filename="crys3.wav" />
+    <audio id="crys4" filename="crys4.wav" />
+    <audio id="crys5" filename="crys5.wav" />
+    <audio id="crys6" filename="crys6.wav" />
+    <audio id="crys7" filename="crys7.wav" />
+    <audio id="crys8" filename="crys8.wav" />
+    <audio id="crys9" filename="crys9.wav" />
+    <audio id="crys10" filename="crys10.wav" />
+    <audio id="crys11" filename="crys11.wav" />
+    <audio id="crys12" filename="crys12.wav" />
+    <audio id="music" filename="music.wav" />
+</resources>
