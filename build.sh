@@ -16,7 +16,7 @@ case "${1:-build}" in
         "$SDK/bin/monkeyc" -f trace.jungle -d "$DEVICE" -o bin/RiftTrace.prg -y "$KEY" -O 3p -w
         ;;
     *)
-        "$SDK/bin/monkeyc" -f monkey.jungle -d "$DEVICE" -o bin/RiftRunner.prg -y "$KEY" -O 3p -r -w
+        "$SDK/bin/monkeyc" -f release.jungle -d "$DEVICE" -o bin/RiftRunner.prg -y "$KEY" -O 3p -r -w
         if [ "${1:-}" = run ]; then
             "$SDK/bin/monkeydo" bin/RiftRunner.prg "$DEVICE"
         fi

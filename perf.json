@@ -1,0 +1,26 @@
+{
+  "prg": "bin/release/RiftRunner.prg",
+  "baselines": "perf",
+  "scenarios": [
+    {
+      "name": "play",
+      "script": "wait 2s; press enter; wait 6s",
+      "frames": 60
+    },
+    {
+      "name": "boost-steer",
+      "script": "wait 2s; press enter; wait 2s; tap 233 233; wait 1s; press up; wait 1s; tap 233 233; wait 1s; press down",
+      "frames": 60
+    },
+    {
+      "name": "sustained-boost",
+      "script": "wait 2s; press enter; wait 6s",
+      "measure": "hold enter 3s"
+    },
+    {
+      "name": "title",
+      "script": "wait 8s",
+      "frames": 60
+    }
+  ]
+}

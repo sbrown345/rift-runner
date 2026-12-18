@@ -96,6 +96,14 @@ class TraceDc {
     function setAntiAlias(b) {
         d.setAntiAlias(b);
     }
+
+    function setClip(x, y, w, h) {
+        d.setClip(x, y, w, h);
+    }
+
+    function clearClip() {
+        d.clearClip();
+    }
 }
 
 //! Scripted, fixed-timestep run: title, a stretch of autopilot flying with
