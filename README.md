@@ -60,7 +60,7 @@ CIQ_KEY=/path/to/developer_key.der ./build.sh        # bin/RiftRunner.prg
 CIQ_KEY=/path/to/developer_key.der ./build.sh run    # also push to a running simulator
 ```
 
-`build.sh` reads the SDK path from Garmin's `current-sdk.cfg`. To sideload, copy `bin/RiftRunner.prg` to `GARMIN/APPS` on the watch. On a Mac, where the watch only speaks MTP, `tools/mtp.py` does that through libmtp: it lists a folder, finds one by name, and gets, puts or deletes a file. The path to `libmtp.9.dylib` is set at the top of the script.
+`build.sh` reads the SDK path from Garmin's `current-sdk.cfg`. To sideload, copy `bin/RiftRunner.prg` to `GARMIN/APPS` on the watch. On a Mac, where the watch only speaks MTP, `tools/mtp.py` does that through libmtp: it lists a folder, finds one by name, and gets, puts or deletes a file. It locates `libmtp.9.dylib` in the Nix store automatically (see the top of `tools/mtp.py`).
 
 ## How it stays fast
 
@@ -111,7 +111,7 @@ Twist steering assumes the heading grows as the watch turns clockwise, as a comp
 
 ## Checking it
 
-I could not take simulator screenshots from a script, so there is a trace build instead.
+Before [monkeyjump](https://github.com/sbrown345/monkeyjump) existed (which grew out of the watch measurements above), I could not take simulator screenshots from a script, so there is a trace build instead.
 
 ```sh
 CIQ_KEY=... ./build.sh trace
