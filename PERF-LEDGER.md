@@ -13,6 +13,8 @@ Measured with `mj perf` / `mj prof` (timings from `fenix9pro51mm`, firmware 7.22
 | Sustained Boost (`wait 2s; press enter; wait 6s; hold enter 3s`) | >93 ms | 38.34 / **41.08 ms** (**25.81 fps**) | within 41.6 ms |
 | Title Flyby (`wait 12s`) | 59.41 / **81.87 ms** (16.09 fps) | 38.53 / **40.59 ms** (**25.82 fps**) | **-41.28 ms** |
 
+**Status, 19 Dec:** rows 6, 7, 9, 10, 14 and 15 made the 41.6 ms target by drawing less: two sky bands instead of six, four stars instead of fourteen, a six-peak mountain range instead of fifteen, two-quad crystals instead of the octahedron, flat far crystals and pyramids from 1400 and 1800 instead of 2700, objects cut 300 units before the fog, and far canyon walls drawn as one polygon. The game looked broken, so row 17 puts the drawing back. Its frame times replace the summary above: play is p95 47.5 ms (21 fps), title 50.6 ms. The kept gains come from rows 1, 2, 5, 8b, 11, 12 and 13.
+
 ## Experiments
 
 | # | Change | Play p50 / p95 (ms) | `prof` Total (ms/frame) | Decision | Notes |
@@ -35,3 +37,4 @@ Measured with `mj perf` / `mj prof` (timings from `fenix9pro51mm`, firmware 7.22
 | 14 | Farthest strips (`k >= 6`) 1-quad-per-wall with `k = 6/7` linear stitch, 2-divide close spires, baked orange boost flare, Q4 integer particles, split `loadAudio` across steps | 38.48 / 41.56 | 27.55 (-5.98) | **kept** | `onUpdate` work 75.33 → 27.55 ms (-47.79 ms, 2.73× faster) |
 | 15 | Fix `mTxW` widths for cached title strings, cap particles to 8 & rate-limit wall-scrape sparks, 2-band sunset over twilight clear | **37.76 / 40.49** | **26.98 (-48.35)** | **kept** | All 4 scenarios (Play, Boost+Steer, Sustained Boost, Title) pass `p95 <= 41.6 ms` |
 | 16 | Controls from mj's input findings (18 Dec): steer by pressing a screen half (two `Selectable`s, one step per press, repeating every 300 ms while held), UP/DOWN one step per press, START tap boosts, drag steering removed, sound off at launch | 39.4 p95 (play) | — | **kept** | `perf.json` now has `perf/` baselines. Boost+Steer 38.0, Sustained Boost (START taps) 39.8, Title 40.2 ms p95. Dragging used to cost 25.5 → 17 fps in mj. `hold-steer` reads 44.5 ms only because mj's `drag` step sends drag events from the first moment, which a finger at rest on the watch does not |
+| 17 | Put back the detail rows 6, 7, 9, 10, 14 and 15 removed: `halfProject`, `halfFill` and `drawObj` from 445d141, six sky bands, fourteen stars, the fifteen-peak range, float camera roll. Kept the sun, ship, HUD and digit sprites, the antialiased fills and timer gating | 47.5 p95 (play) | — | **kept** | A fixed-step A/B on one world showed the far-wall LOD flattened visible ridges. Boost+Steer 47.7, Sustained Boost 47.7, Title 50.6 ms p95. `perf/` baselines rewritten |

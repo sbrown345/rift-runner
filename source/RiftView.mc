@@ -77,7 +77,6 @@ class RiftView extends WatchUi.View {
     var quads;          // [24*16] persistent polygons over pts
     var quads2;         // [24*8] two cells wide, for strips past the LOD line
     var quads4;         // two cells wide and two rows deep, the half-resolution mesh
-    var quads8;         // four cells wide and two rows deep, far LOD for half mesh
     var mWall;          // [9] scratch polygons for a whole wall, mWall[n] spans n cells
     var cols4;          // [32*8] its wall colours, by the strip's near row (even rows)
     var rfa2;           // [32] its floor cells and floor colour, likewise
@@ -124,10 +123,7 @@ class RiftView extends WatchUi.View {
     var mShipH = 140;
     var mShipCy = 46;
     var mShipP = 7099;
-    var mNearP = 53248;
     var mSunBmp;
-    var mSkyP;          // [10] shared sky/haze horizon points (L/R pairs)
-    var mSkyQ;          // [4] 3 sky bands + 1 ground haze quad over mSkyP
 
     // ---- particles
     var pX;
@@ -405,12 +401,6 @@ class RiftView extends WatchUi.View {
                 var a4 = (k >> 3) * 17 + (k & 7) * 2;
                 quads4[k] = [pts[a4], pts[a4 + 2], pts[a4 + 36], pts[a4 + 34]];
             }
-            quads8 = new [(MAXM - 1) * 7];
-            for (k = 0; k < (MAXM - 1) * 7; k++) {
-                var r8 = k / 7;
-                var a8 = r8 * 17 + (k - r8 * 7) * 2;
-                quads8[k] = [pts[a8], pts[a8 + 4], pts[a8 + 38], pts[a8 + 34]];
-            }
             mWall = new [9];
             for (k = 1; k < 9; k++) { mWall[k] = new [k * 2 + 2]; }
             buildBase();
@@ -465,15 +455,8 @@ class RiftView extends WatchUi.View {
 
         mTri = [[0, 0], [0, 0], [0, 0]];
         mQd = [[0, 0], [0, 0], [0, 0], [0, 0]];
-        mMtn = new [8];
-        for (i = 0; i < 8; i++) { mMtn[i] = [0, 0]; }
-        mSkyP = new [8];
-        for (i = 0; i < 8; i++) { mSkyP[i] = [0, 0]; }
-        mSkyQ = [
-            [mSkyP[0], mSkyP[1], mSkyP[3], mSkyP[2]],
-            [mSkyP[2], mSkyP[3], mSkyP[5], mSkyP[4]],
-            [mSkyP[0], mSkyP[1], mSkyP[7], mSkyP[6]]
-        ];
+        mMtn = new [17];
+        for (i = 0; i < 17; i++) { mMtn[i] = [0, 0]; }
         mEx = zeros(4); mEy = zeros(4);
         mSx = zeros(10); mSy = zeros(10);
 
@@ -481,10 +464,10 @@ class RiftView extends WatchUi.View {
 
         mtnH = [12, 20, 9, 26, 38, 22, 14, 30, 18, 8, 16, 34, 42, 24, 11, 19,
                 28, 13, 7, 22, 36, 27, 15, 9, 21, 33, 17, 10, 25, 40, 29, 14];
-        starU = [-420, -110, 170, 460];
-        starV = [180, 195, 165, 185];
-        skyV = [0, 46, 122];
-        skyCol = [0xFF7C62, 0x9B3582];
+        starU = [-760, -610, -505, -390, -300, -180, -95, 20, 130, 215, 330, 440, 560, 690];
+        starV = [300, 190, 380, 250, 150, 330, 210, 400, 170, 290, 360, 230, 310, 180];
+        skyV = [0, 10, 26, 50, 86, 140, 220];
+        skyCol = [0xFFB36B, 0xFF7A59, 0xE0507A, 0xA03A8C, 0x5E2A84, 0x2E1760];
         pal = new [32 * 32];
         opal = new [32 * 8];
         shipPal = new [8];
@@ -576,7 +559,6 @@ class RiftView extends WatchUi.View {
         mF = (mW * 56) / 100;
         mFPQ = mF << 14;
         mShipP = mFPQ / 600;
-        mNearP = mFPQ / 80;
         mShipW = ((mW * 38) / 100) & -2;
         mShipH = ((mH * 30) / 100) & -2;
         mShipCy = (mH * 10) / 100;
@@ -2447,9 +2429,8 @@ class RiftView extends WatchUi.View {
         // Camera for this frame. Everything in the loops below is a local:
         // locals are slots, members and globals are hash lookups.
         var roll = mBank * 0.26 + rcv[mCamRow & 31] * 0.0016;
-        var ra = (roll * 40.7436654).toNumber();
-        var cr = sinT[(ra + 64) & 255];
-        var sr = sinT[ra & 255];
+        var cr = Math.round(Math.cos(roll) * 1024).toNumber();
+        var sr = Math.round(Math.sin(roll) * 1024).toNumber();
         var PX = mW / 2;
         var PY = mH / 2 - 38 + mPitch.toNumber();
         if (mShake > 0.0) {
@@ -2469,93 +2450,91 @@ class RiftView extends WatchUi.View {
         var sky = (opt & OPT_SKY) != 0;
 
         // ---- sky: bands rotated with the horizon, then sun, stars, range
-        dc.setColor(0, sky ? 0x241252 : 0x4A2A6E);
+        dc.setColor(0, sky ? 0x120A34 : 0x4A2A6E);
         dc.clear();
         dc.setAntiAlias(true);
-        var lx = (270 * cr) >> 10, ly = (270 * sr) >> 10;
-        var sp = mSkyP, sq = mSkyQ;
-        var sL = sp[0], sR = sp[1];
-        sL[0] = PX - lx; sL[1] = PY + ly;
-        sR[0] = PX + lx; sR[1] = PY - ly;
-        if (sky) {
-            var sc = skyCol, nx, ny;
-            nx = PX - ((46 * sr) >> 10); ny = PY - ((46 * cr) >> 10);
-            sL = sp[2]; sR = sp[3];
-            sL[0] = nx - lx; sL[1] = ny + ly; sR[0] = nx + lx; sR[1] = ny - ly;
-            dc.setColor(sc[0], 0);
-            dc.fillPolygon(sq[0]);
-            nx = PX - ((122 * sr) >> 10); ny = PY - ((122 * cr) >> 10);
-            sL = sp[4]; sR = sp[5];
-            sL[0] = nx - lx; sL[1] = ny + ly; sR[0] = nx + lx; sR[1] = ny - ly;
-            dc.setColor(sc[1], 0);
-            dc.fillPolygon(sq[1]);
+        var q = mQd;
+        var q0 = q[0], q1 = q[1], q2 = q[2], q3 = q[3];
+        var lx = (440 * cr) >> 10, ly = (440 * sr) >> 10;
+        var sv = skyV, sc = skyCol;
+        var ox = PX, oy = PY, nx, ny;
+        for (i = sky ? 0 : 6; i < 6; i++) {
+            a = sv[i + 1];
+            nx = PX - ((a * sr) >> 10);
+            ny = PY - ((a * cr) >> 10);
+            q0[0] = ox - lx; q0[1] = oy + ly;
+            q1[0] = ox + lx; q1[1] = oy - ly;
+            q2[0] = nx + lx; q2[1] = ny - ly;
+            q3[0] = nx - lx; q3[1] = ny + ly;
+            dc.setColor(sc[i], 0);
+            dc.fillPolygon(q);
+            ox = nx; oy = ny;
+        }
 
-            var hp = mHeading.toNumber();
-            dc.setColor(0xFFF4E0, 0);
-            var su = starU, sw = starV;
-            for (i = 0; i < 4; i++) {
-                a = su[i] - (hp >> 1);
-                if (a < -800) { a += 1600; }
-                if (a > -240 && a < 240) {
-                    b = sw[i];
-                    y = PY - ((a * sr + b * cr) >> 10);
-                    if (y >= 0) {
-                        dc.fillRectangle(PX + ((a * cr - b * sr) >> 10), y, 3, 3);
-                    }
-                }
-            }
-
-            a = 60 - hp;
+        var hp = mHeading.toNumber();
+        dc.setColor(0xFFF4E0, 0);
+        var su = starU, sw = starV;
+        for (i = sky ? 0 : 14; i < 14; i++) {
+            a = su[i] - (hp >> 1);
             if (a < -800) { a += 1600; }
-            if (a > -290 && a < 290) {
-                x = PX + ((a * cr - 34 * sr) >> 10);
-                y = PY - ((a * sr + 34 * cr) >> 10);
-                if (mSunBmp != null && !mNoBmp) {
-                    dc.drawBitmap(x - 65, y - 65, mSunBmp);
-                } else {
-                    dc.setAntiAlias(false);
-                    dc.setColor(0xF4806A, 0);
-                    dc.fillCircle(x, y, 64);
-                    dc.setColor(0xFFA878, 0);
-                    dc.fillCircle(x, y, 48);
-                    dc.setColor(0xFFECB0, 0);
-                    dc.fillCircle(x, y, 34);
-                    dc.setAntiAlias(true);
-                }
+            if (a > -300 && a < 300) {
+                b = sw[i];
+                dc.fillRectangle(PX + ((a * cr - b * sr) >> 10), PY - ((a * sr + b * cr) >> 10), 3, 3);
             }
+        }
 
-            var mt = mMtn, mh = mtnH;
-            j = hp / 96;
-            a = -240 - (hp - j * 96);
-            var acr = a * cr, asr = a * sr;
-            var dcr = 96 * cr, dsr = 96 * sr;
-            for (i = 0; i < 6; i++) {
-                b = mh[(j + i) & 31];
-                pt = mt[i];
-                pt[0] = PX + ((acr - b * sr) >> 10);
-                pt[1] = PY - ((asr + b * cr) >> 10);
-                acr += dcr; asr += dsr;
+        a = 60 - hp;
+        if (a < -800) { a += 1600; }
+        if (sky && a > -420 && a < 420) {
+            x = PX + ((a * cr - 34 * sr) >> 10);
+            y = PY - ((a * sr + 34 * cr) >> 10);
+            if (mSunBmp != null && !mNoBmp) {
+                dc.drawBitmap(x - 65, y - 65, mSunBmp);
+            } else {
+                dc.setAntiAlias(false);
+                dc.setColor(0xF4806A, 0);
+                dc.fillCircle(x, y, 64);
+                dc.setColor(0xFFA878, 0);
+                dc.fillCircle(x, y, 48);
+                dc.setColor(0xFFECB0, 0);
+                dc.fillCircle(x, y, 34);
+                dc.setAntiAlias(true);
             }
-            acr -= dcr; asr -= dsr;
-            pt = mt[6];
-            pt[0] = PX + ((acr + 4 * sr) >> 10);
-            pt[1] = PY - ((asr - 4 * cr) >> 10);
-            acr -= 480 * cr; asr -= 480 * sr;
-            pt = mt[7];
-            pt[0] = PX + ((acr + 4 * sr) >> 10);
-            pt[1] = PY - ((asr - 4 * cr) >> 10);
+        }
+
+        var mt = mMtn, mh = mtnH;
+        j = hp / 50;
+        a = -350 - (hp - j * 50);
+        for (i = sky ? 0 : 15; i < 15; i++) {
+            b = mh[(j + i) & 31];
+            pt = mt[i];
+            pt[0] = PX + ((a * cr - b * sr) >> 10);
+            pt[1] = PY - ((a * sr + b * cr) >> 10);
+            a += 50;
+        }
+        a -= 50;
+        pt = mt[15];
+        pt[0] = PX + ((a * cr + 4 * sr) >> 10);
+        pt[1] = PY - ((a * sr - 4 * cr) >> 10);
+        a -= 700;
+        pt = mt[16];
+        pt[0] = PX + ((a * cr + 4 * sr) >> 10);
+        pt[1] = PY - ((a * sr - 4 * cr) >> 10);
+        if (sky) {
             dc.setColor(0x6E2C7C, 0);
             dc.fillPolygon(mt);
         }
 
-        // Ground haze, the colour terrain fades into.
-        var hnx = PX + ((70 * sr) >> 10);
-        var hny = PY + ((70 * cr) >> 10);
-        sL = sp[6]; sR = sp[7];
-        sL[0] = hnx - lx; sL[1] = hny + ly;
-        sR[0] = hnx + lx; sR[1] = hny - ly;
+        // Ground haze, the colour terrain fades into. Uncovered ground past
+        // the mesh projects within ~80 px of the horizon, so a band is enough.
+        nx = PX + ((110 * sr) >> 10);
+        ny = PY + ((110 * cr) >> 10);
+        q0[0] = PX - lx; q0[1] = PY + ly;
+        q1[0] = PX + lx; q1[1] = PY - ly;
+        q2[0] = nx + lx; q2[1] = ny - ly;
+        q3[0] = nx - lx; q3[1] = ny + ly;
         dc.setColor(0xB8507C, 0);
-        dc.fillPolygon(sq[2]);
+        dc.fillPolygon(q);
 
         if (mPerf >= 0 || (DIAGNOSTICS && mShowStats)) { mT1 = System.getTimer(); }
         if (mStop == 1) { return false; }
@@ -2798,58 +2777,53 @@ class RiftView extends WatchUi.View {
         var cr = fCr, sr = fSr, camx = fCamX, camy = fCamY, zf = fZf;
         var camRow = mCamRow;
         var h = hts, P = pts, cv = rcv;
-        var rO = rowOff, rD = rowDz, rL = rowL, rR = rowR;
+        var rP = rowP, rO = rowOff, rD = rowDz, rL = rowL, rR = rowR;
         var fa = rfa2, fbb = rfb2;
         var FPQ = mFPQ;
         var PXs = fPX << 15, PYs = fPY << 15;
         var e = camRow & 1;
         var sl0 = -((cv[camRow & 31] * zf) >> 9);
-        var sl = sl0, off = 0, dz = 80;
-        var j, k, a, b, x, pt, p, A, B, A9, B9, xa, ya, dA, dB, je, hd, hv, ri, rq, x0, y0;
-        var cL, cR, pL, pR, vL, vR, lo, hi, pa, pb, lim, ctr;
+        var sl = sl0, off = 0, dz = 80, dzn;
+        var i, j, k, a, b, x, y, pt, p, A, B, A9, B9, xa, ya, dA, dB, je, hd, hv, ri, rq, x0, y0;
+        var cL, cR, vL, vR, lo, hi, lim, ctr;
 
-        // shear and depth per row (needed by strips, objects and ship)
-        rO[0] = 0; rD[0] = 80;
-        sl += cv[camRow & 31];
-        off = sl;
-        dz = 512 - zf;
-        if (dz < 80) { dz = 80; }
-        rO[1] = off; rD[1] = dz;
-        sl += cv[(camRow + 1) & 31];
-        off += sl;
-        dz = 1024 - zf;
-        for (k = 2; k <= M; k++) {
-            rO[k] = off; rD[k] = dz;
+        // scale, shear and visible columns of every row, as the full mesh has them
+        for (k = 0; k <= M; k++) {
+            rP[k] = FPQ / dz; rO[k] = off; rD[k] = dz;
             sl += cv[(camRow + k) & 31];
+            dzn = ((k + 1) << 9) - zf;
+            if (dzn < 80) { dzn = 80; }
+            lim = (dzn * 551) >> 8;
+            ctr = camx + off + sl + 4096;
+            cL = ((ctr - lim) >> 9) - 1;
+            if (cL < 0) { cL = 0; }
+            cR = ((ctr + lim) >> 9) + 1;
+            if (cR > 15) { cR = 15; }
+            rL[k] = cL; rR[k] = cR;
             off += sl;
-            dz += 512;
+            dz = dzn;
         }
 
         // ---- screen row 0: the near strip runs from world row camRow - e to
         // two rows on, and t is how far along it the near plane cuts
         rq = (camRow - e) & 31;
         ri = (rq + 2) & 31;
-        var kf = 2 - e;
         var t = (80 + (e << 9) + zf) >> 2;
         if (t > 256) { t = 256; }
-        lim = (rD[kf] * 490) >> 8;
-        ctr = camx + rO[kf] + 4096;
-        cL = ((ctr - lim) >> 9) - 1;
-        if (cL < 0) { cL = 0; }
-        cR = ((ctr + lim) >> 9) + 1;
-        if (cR > 15) { cR = 15; }
-        rL[0] = cL; rR[0] = cR;
-        pL = cL; pR = cR;
-        pa = fa[rq]; pb = fbb[rq];
-        vL = (pa < cL) ? pa : cL;
-        vR = cR + 1;
-        if (pb > vR) { vR = pb; }
+        vL = rL[0]; vR = rR[0];
+        if (e == 0) {
+            if (rL[1] < vL) { vL = rL[1]; }
+            if (rR[1] > vR) { vR = rR[1]; }
+        }
+        vR++;
+        a = fa[rq]; b = fbb[rq];
+        if (a < vL) { vL = a; }
+        if (b > vR) { vR = b; }
         vL &= -2;
         vR = (vR + 1) & -2;
-        lo = (pb - pa <= 2) ? vR : pa;
         x = (e == 0) ? 0 : -sl0;
-        x += ((rO[kf] - x) * t) >> 8;
-        p = mNearP;
+        x += ((rO[2 - e] - x) * t) >> 8;
+        p = rP[0];
         A = (cr * p) >> 10;
         B = (sr * p) >> 10;
         A9 = A << 9; B9 = B << 9;
@@ -2861,7 +2835,7 @@ class RiftView extends WatchUi.View {
         je = ri * 17;
         xa = x0 + vL * A9;
         ya = y0 - vL * B9;
-        for (j = vL; j <= lo; j += 2) {
+        for (j = vL; j <= vR; j += 2) {
             hv = h[j + hd];
             hv += ((h[j + je] - hv) * t) >> 8;
             pt = P[j];
@@ -2869,193 +2843,64 @@ class RiftView extends WatchUi.View {
             pt[1] = (ya - hv * A) >> 15;
             xa += dA; ya -= dB;
         }
-        if (lo < vR) {
-            xa = x0 + pb * A9;
-            ya = y0 - pb * B9;
-            for (j = pb; j <= vR; j += 2) {
-                hv = h[j + hd];
-                hv += ((h[j + je] - hv) * t) >> 8;
-                pt = P[j];
-                pt[0] = (xa - hv * B) >> 15;
-                pt[1] = (ya - hv * A) >> 15;
-                xa += dA; ya -= dB;
-            }
-        }
 
         // ---- every other row beyond it
-        var flatOrCull = (mOpt & (OPT_FLAT | OPT_CULL)) != 0;
-        for (k = kf; k <= M; k += 2) {
+        for (k = 2 - e; k <= M; k += 2) {
             ri = (camRow + k) & 31;
-            if (k + 2 <= M) {
-                if (k >= 4) {
-                    cL = 0; cR = 15;
-                } else {
-                    lim = (rD[k + 2] * 490) >> 8;
-                    ctr = camx + rO[k + 2] + 4096;
-                    cL = ((ctr - lim) >> 9) - 1;
-                    if (cL < 0) { cL = 0; }
-                    cR = ((ctr + lim) >> 9) + 1;
-                    if (cR > 15) { cR = 15; }
-                }
-                rL[k] = cL; rR[k] = cR;
-                vL = (cL < pL) ? cL : pL;
-                vR = ((cR > pR) ? cR : pR) + 1;
-                pL = cL; pR = cR;
-                a = fa[ri]; b = fbb[ri];
-                lo = (a > pa) ? a : pa;
-                hi = (b < pb) ? b : pb;
+            rq = (ri + 30) & 31;
+            // columns the strips either side of this row can show
+            i = (k > 2) ? k - 2 : 0;
+            je = (k < M) ? k + 1 : M;
+            vL = 16; vR = 0;
+            while (i <= je) {
+                a = rL[i];
                 if (a < vL) { vL = a; }
-                if (pa < vL) { vL = pa; }
-                if (b > vR) { vR = b; }
-                if (pb > vR) { vR = pb; }
-            } else {
-                vL = (pa < pL) ? pa : pL;
-                vR = pR + 1;
-                if (pb > vR) { vR = pb; }
-                a = pa; b = pb;
-                lo = pa; hi = pb;
+                a = rR[i];
+                if (a > vR) { vR = a; }
+                i++;
             }
+            vR++;
+            // their floor edges, and the floor interior neither needs
+            a = fa[ri]; b = fbb[ri];
+            x = fa[rq]; y = fbb[rq];
+            lo = (a > x) ? a : x;
+            hi = (b < y) ? b : y;
+            if (a < vL) { vL = a; }
+            if (x < vL) { vL = x; }
+            if (b > vR) { vR = b; }
+            if (y > vR) { vR = y; }
             vL &= -2;
             vR = (vR + 1) & -2;
+            if (hi - lo <= 2) { lo = vR; }
 
-            p = FPQ / rD[k];
+            p = rP[k];
             A = (cr * p) >> 10;
             B = (sr * p) >> 10;
             A9 = A << 9; B9 = B << 9;
             x = -4096 - camx - rO[k];
             x0 = PXs + x * A + camy * B;
             y0 = PYs - x * B + camy * A;
+            dA = A9 << 1; dB = B9 << 1;
             j = k * 17;
             hd = ri * 17 - j;
-            if (k >= 6 && !flatOrCull) {
-                // Far rows (k >= 6): strips beyond k=6 use 1 quad per wall (0..a, b..16).
-                // Project only 0, 16 and the floor edges a, b (plus pa, pb if different).
-                hv = h[j + hd]; pt = P[j];
-                pt[0] = (x0 - hv * B) >> 15;
-                pt[1] = (y0 - hv * A) >> 15;
-                hv = h[j + 16 + hd]; pt = P[j + 16];
-                pt[0] = (x0 + (A9 << 4) - hv * B) >> 15;
-                pt[1] = (y0 - (B9 << 4) - hv * A) >> 15;
-                if (a > 0) {
-                    hv = h[j + a + hd]; pt = P[j + a];
-                    pt[0] = (x0 + a * A9 - hv * B) >> 15;
-                    pt[1] = (y0 - a * B9 - hv * A) >> 15;
-                }
-                if (pa > 0 && pa != a) {
-                    hv = h[j + pa + hd]; pt = P[j + pa];
-                    pt[0] = (x0 + pa * A9 - hv * B) >> 15;
-                    pt[1] = (y0 - pa * B9 - hv * A) >> 15;
-                }
-                if (b < 16) {
-                    hv = h[j + b + hd]; pt = P[j + b];
-                    pt[0] = (x0 + b * A9 - hv * B) >> 15;
-                    pt[1] = (y0 - b * B9 - hv * A) >> 15;
-                }
-                if (pb < 16 && pb != b) {
-                    hv = h[j + pb + hd]; pt = P[j + pb];
-                    pt[0] = (x0 + pb * A9 - hv * B) >> 15;
-                    pt[1] = (y0 - pb * B9 - hv * A) >> 15;
-                }
-                if (k < 8) {
-                    // Stitch transition row (k = 6 or 7) where Q8 (k=4/5) meets 1-quad wall (k=6/7).
-                    var q0 = P[j], qa = P[j + a], qb = P[j + b], q16 = P[j + 16];
-                    if (4 < a) {
-                        pt = P[j + 4];
-                        pt[0] = q0[0] + ((qa[0] - q0[0]) << 2) / a;
-                        pt[1] = q0[1] + ((qa[1] - q0[1]) << 2) / a;
-                    } else if (4 < pa) {
-                        hv = h[j + 4 + hd]; pt = P[j + 4];
-                        pt[0] = (x0 + (A9 << 2) - hv * B) >> 15;
-                        pt[1] = (y0 - (B9 << 2) - hv * A) >> 15;
-                    }
-                    if (8 < a) {
-                        pt = P[j + 8];
-                        pt[0] = q0[0] + ((qa[0] - q0[0]) << 3) / a;
-                        pt[1] = q0[1] + ((qa[1] - q0[1]) << 3) / a;
-                    } else if (8 < pa) {
-                        hv = h[j + 8 + hd]; pt = P[j + 8];
-                        pt[0] = (x0 + (A9 << 3) - hv * B) >> 15;
-                        pt[1] = (y0 - (B9 << 3) - hv * A) >> 15;
-                    } else if (8 > b) {
-                        pt = P[j + 8];
-                        pt[0] = q16[0] + ((qb[0] - q16[0]) << 3) / (16 - b);
-                        pt[1] = q16[1] + ((qb[1] - q16[1]) << 3) / (16 - b);
-                    } else if (8 > pb) {
-                        hv = h[j + 8 + hd]; pt = P[j + 8];
-                        pt[0] = (x0 + (A9 << 3) - hv * B) >> 15;
-                        pt[1] = (y0 - (B9 << 3) - hv * A) >> 15;
-                    }
-                    if (12 > b) {
-                        pt = P[j + 12];
-                        pt[0] = q16[0] + ((qb[0] - q16[0]) << 2) / (16 - b);
-                        pt[1] = q16[1] + ((qb[1] - q16[1]) << 2) / (16 - b);
-                    } else if (12 > pb) {
-                        hv = h[j + 12 + hd]; pt = P[j + 12];
-                        pt[0] = (x0 + 12 * A9 - hv * B) >> 15;
-                        pt[1] = (y0 - 12 * B9 - hv * A) >> 15;
-                    }
-                }
-            } else if (k >= 4 && !flatOrCull) {
-                // Far rows (k >= 6) and transition row (k == 4 or 5): project
-                // the 4-cell grid (0, 4, 8, 12, 16) plus floor-edge columns.
-                dA = A9 << 2; dB = B9 << 2;
-                xa = x0; ya = y0;
-                je = j + 16;
-                var jlo = j + lo, jhi = j + hi;
-                while (j <= je) {
-                    if (j <= jlo || j >= jhi) {
-                        hv = h[j + hd];
-                        pt = P[j];
-                        pt[0] = (xa - hv * B) >> 15;
-                        pt[1] = (ya - hv * A) >> 15;
-                    }
-                    xa += dA; ya -= dB;
-                    j += 4;
-                }
+            je = j + lo;
+            j += vL;
+            xa = x0 + vL * A9;
+            ya = y0 - vL * B9;
+            while (j <= je) {
+                hv = h[j + hd];
+                pt = P[j];
+                pt[0] = (xa - hv * B) >> 15;
+                pt[1] = (ya - hv * A) >> 15;
+                xa += dA; ya -= dB;
+                j += 2;
+            }
+            if (lo < vR) {
                 j = k * 17;
-                if ((a & 2) != 0) {
-                    hv = h[j + a + hd]; pt = P[j + a];
-                    pt[0] = (x0 + a * A9 - hv * B) >> 15;
-                    pt[1] = (y0 - a * B9 - hv * A) >> 15;
-                }
-                if ((pa & 2) != 0 && pa != a) {
-                    hv = h[j + pa + hd]; pt = P[j + pa];
-                    pt[0] = (x0 + pa * A9 - hv * B) >> 15;
-                    pt[1] = (y0 - pa * B9 - hv * A) >> 15;
-                }
-                if ((b & 2) != 0) {
-                    hv = h[j + b + hd]; pt = P[j + b];
-                    pt[0] = (x0 + b * A9 - hv * B) >> 15;
-                    pt[1] = (y0 - b * B9 - hv * A) >> 15;
-                }
-                if ((pb & 2) != 0 && pb != b) {
-                    hv = h[j + pb + hd]; pt = P[j + pb];
-                    pt[0] = (x0 + pb * A9 - hv * B) >> 15;
-                    pt[1] = (y0 - pb * B9 - hv * A) >> 15;
-                }
-                if (k < 6) {
-                    // Stitch transition row (k = 4 or 5) onto the far Q8 edges
-                    // so near Q4 quads meet them with zero T-junction cracks.
-                    var p0, p1;
-                    for (var c = 2; c <= 14; c += 4) {
-                        if (c + 2 <= a || c - 2 >= b) {
-                            p0 = P[j + c - 2]; p1 = P[j + c + 2]; pt = P[j + c];
-                            pt[0] = (p0[0] + p1[0]) >> 1;
-                            pt[1] = (p0[1] + p1[1]) >> 1;
-                        } else if (c < pa || c > pb) {
-                            hv = h[j + c + hd]; pt = P[j + c];
-                            pt[0] = (x0 + c * A9 - hv * B) >> 15;
-                            pt[1] = (y0 - c * B9 - hv * A) >> 15;
-                        }
-                    }
-                }
-            } else {
-                if (hi - lo <= 2) { lo = vR; }
-                dA = A9 << 1; dB = B9 << 1;
-                je = j + lo;
-                j += vL;
-                xa = x0 + vL * A9;
-                ya = y0 - vL * B9;
+                je = j + vR;
+                j += hi;
+                xa = x0 + hi * A9;
+                ya = y0 - hi * B9;
                 while (j <= je) {
                     hv = h[j + hd];
                     pt = P[j];
@@ -3064,34 +2909,19 @@ class RiftView extends WatchUi.View {
                     xa += dA; ya -= dB;
                     j += 2;
                 }
-                if (lo < vR) {
-                    j = k * 17;
-                    je = j + vR;
-                    j += hi;
-                    xa = x0 + hi * A9;
-                    ya = y0 - hi * B9;
-                    while (j <= je) {
-                        hv = h[j + hd];
-                        pt = P[j];
-                        pt[0] = (xa - hv * B) >> 15;
-                        pt[1] = (ya - hv * A) >> 15;
-                        xa += dA; ya -= dB;
-                        j += 2;
-                    }
-                }
             }
-            pa = a; pb = b;
         }
+
     }
 
     //! Fills what halfProject() laid out, back to front.
     //! @return the object nearer than the ship as k | (object << 5), or 0
     function halfFill(dc, M, opt) {
         var cr = fCr, sr = fSr, camRow = mCamRow;
-        var P = pts, rD = rowDz, rL = rowL, rR = rowR;
+        var P = pts, rP = rowP, rD = rowDz, rL = rowL, rR = rowR;
         var fa = rfa2, fbb = rfb2;
         var i, j, k, a, b, x, y, pt, p, ri, x0, y0, cL, cR;
-        var Q, Q2 = quads2, Q4 = quads4, Q8 = quads8, cl = cols4, pl = pal;
+        var Q, Q2 = quads2, Q4 = quads4, cl = cols4, pl = pal;
         var flat = (opt & OPT_FLAT) != 0, wp = mWall, wq, n;
         // Back-face cull. A wall quad whose corners run the wrong way round on
         // screen faces away, and a nearer face of the same ridge covers it.
@@ -3108,7 +2938,6 @@ class RiftView extends WatchUi.View {
         var fog0 = (mFogEnd * 3) / 10;
         var fmul = (31 << 16) / (mFogEnd - fog0);
         var last = 1, col, f, fb, ie, qd, ob, kn, near = 0;
-        var objMax = mFogEnd - 300;
         var so = (opt & OPT_SHIP) != 0, lt = (opt & OPT_LIGHTS) != 0, opl = opal;
         var tri = mTri;
         var t0 = tri[0], t1 = tri[1], t2 = tri[2];
@@ -3125,6 +2954,8 @@ class RiftView extends WatchUi.View {
             a = fa[ri];
             b = fbb[ri];
             cL = rL[kn]; cR = rR[kn];
+            if (rL[k + 1] < cL) { cL = rL[k + 1]; }
+            if (rR[k + 1] > cR) { cR = rR[k + 1]; }
             if (flat) {
                 // Each wall is one polygon in the colour of its middle cell:
                 // along the near row out to the floor edge, back along the far.
@@ -3157,56 +2988,6 @@ class RiftView extends WatchUi.View {
                         i += 2;
                     }
                     dc.fillPolygon(wq);
-                }
-            } else if (k >= 6 && !cull) {
-                // Farthest fogged strips: one convex quad per canyon wall (0..a, b..16).
-                j = kn * 17;
-                x = (k + 2) * 17;
-                if (a > 0) {
-                    col = pl[fb + cl[(ri << 3) + (a >> 2)]];
-                    if (col != last) { dc.setColor(col, 0); last = col; }
-                    fq[0] = P[j]; fq[1] = P[j + a]; fq[2] = P[x + a]; fq[3] = P[x];
-                    dc.fillPolygon(fq);
-                }
-                if (b < 16) {
-                    var rc = (b + 14) >> 2;
-                    if (rc > 7) { rc = 7; }
-                    col = pl[fb + cl[(ri << 3) + rc]];
-                    if (col != last) { dc.setColor(col, 0); last = col; }
-                    fq[0] = P[j + b]; fq[1] = P[j + 16]; fq[2] = P[x + 16]; fq[3] = P[x + b];
-                    dc.fillPolygon(fq);
-                }
-            } else if (k >= 4 && !cull) {
-                // Far LOD: pair wall cells into 4-cell-wide quads, with one
-                // 2-cell quad next to the floor edge when it falls on an odd cell.
-                j = ri << 3;
-                var q8b = kn * 7 - j;
-                qd = (kn << 3) - j;
-                i = j;
-                ie = j + (a >> 1);
-                while (i + 2 <= ie) {
-                    col = pl[fb + cl[i]];
-                    if (col != last) { dc.setColor(col, 0); last = col; }
-                    dc.fillPolygon(Q8[i + q8b]);
-                    i += 2;
-                }
-                if (i < ie) {
-                    col = pl[fb + cl[i]];
-                    if (col != last) { dc.setColor(col, 0); last = col; }
-                    dc.fillPolygon(Q4[i + qd]);
-                }
-                i = j + 7;
-                ie = j + (b >> 1);
-                while (i - 1 >= ie) {
-                    col = pl[fb + cl[i]];
-                    if (col != last) { dc.setColor(col, 0); last = col; }
-                    dc.fillPolygon(Q8[i - 1 + q8b]);
-                    i -= 2;
-                }
-                if (i >= ie) {
-                    col = pl[fb + cl[i]];
-                    if (col != last) { dc.setColor(col, 0); last = col; }
-                    dc.fillPolygon(Q4[i + qd]);
                 }
             } else {
                 Q = (k < 0) ? Q2 : Q4;
@@ -3277,7 +3058,7 @@ class RiftView extends WatchUi.View {
             dc.fillPolygon(fq);
             if (lt && k > 0 && rD[k] > 150) {
                 // a pylon on each floor edge, standing on row line k
-                p = mFPQ / rD[k];
+                p = rP[k];
                 x0 = (p * 5) >> 12;
                 y0 = (p * 30) >> 12;
                 x = (y0 * sr) >> 10;
@@ -3294,33 +3075,16 @@ class RiftView extends WatchUi.View {
                 dc.fillPolygon(tri);
             }
             if (so) {
-                // objects stand on every row line, so two to a strip (unrolled)
-                i = k + 1;
-                if (i > 0) {
+                // objects stand on every row line, so two to a strip
+                for (i = k + 1; i >= k && i > 0; i--) {
                     ob = obs[(camRow + i) & 31];
                     if (ob != 0) {
-                        var di = rD[i];
-                        if (di <= objMax) {
-                            if (di >= 600 || (ob & 3) == 3) {
-                                drawObj(dc, i, ob, f);
-                                last = 1;
-                            } else if (di > 150) {
-                                near = i | (ob << 5);
-                            }
-                        }
-                    }
-                }
-                if (k > 0) {
-                    ob = obs[(camRow + k) & 31];
-                    if (ob != 0) {
-                        var dk = rD[k];
-                        if (dk <= objMax) {
-                            if (dk >= 600 || (ob & 3) == 3) {
-                                drawObj(dc, k, ob, f);
-                                last = 1;
-                            } else if (dk > 150) {
-                                near = k | (ob << 5);
-                            }
+                        if (rD[i] >= 600 || (ob & 3) == 3) {
+                            drawObj(dc, i, ob, f);
+                            last = 1;
+                        } else if (rD[i] > 150) {
+                            // nearer than the ship: draw after it
+                            near = i | (ob << 5);
                         }
                     }
                 }
@@ -3332,55 +3096,40 @@ class RiftView extends WatchUi.View {
 
     //! Spire, crystal or boost pad standing on row line k.
     function drawObj(dc, k, ob, f) {
-        var dz = rowDz[k];
-        if (dz > mFogEnd - 300) { return; }
         var t = ob & 3;
         var cr = fCr, sr = fSr, PX = fPX, PY = fPY, FPQ = mFPQ;
         var ri = (mCamRow + k) & 31;
         var xv = ((ob >> 2) - 1024) * 8 - fCamX - rowOff[k];
         var yb = rfl[ri] - fCamY;
+        var dz = rowDz[k];
         var fb = f * 8;
         var op = opal;
-        var p, b, A, B;
+        var tri = mTri;
+        var t0 = tri[0], t1 = tri[1], t2 = tri[2];
+        var p, a, b;
 
         if (t == 1) {
-            var tri = mTri;
-            var t0 = tri[0], t1 = tri[1], t2 = tri[2];
             // pyramid: front face plus whichever side faces the camera
             b = yb + (130 + ((ri * 37) & 63)) * 8;
             p = FPQ / dz;
-            A = (cr * p) >> 10;
-            B = (sr * p) >> 10;
-            var ax = PX + ((xv * A - b * B) >> 15);
-            var ay = PY - ((xv * B + b * A) >> 15);
-            if (dz > 1800) {
-                var bx = PX + ((xv * A - yb * B) >> 15);
-                var by = PY - ((xv * B + yb * A) >> 15);
-                var dx = (176 * A) >> 15;
-                var dy = (176 * B) >> 15;
-                t0[0] = ax; t0[1] = ay;
-                t1[0] = bx - dx; t1[1] = by + dy;
-                t2[0] = bx + dx; t2[1] = by - dy;
-                dc.setColor(op[fb], 0);
-                dc.fillPolygon(tri);
-                return;
-            }
+            var ax = PX + ((((xv * cr - b * sr) >> 10) * p) >> 15);
+            var ay = PY - ((((xv * sr + b * cr) >> 10) * p) >> 15);
             p = FPQ / (dz - 88);
-            A = (cr * p) >> 10;
-            B = (sr * p) >> 10;
-            var bx = PX + ((xv * A - yb * B) >> 15);
-            var by = PY - ((xv * B + yb * A) >> 15);
-            var dx = (176 * A) >> 15;
-            var dy = (176 * B) >> 15;
-            var flx = bx - dx, fly = by + dy;
-            var frx = bx + dx, fry = by - dy;
+            a = xv - 176;
+            var flx = PX + ((((a * cr - yb * sr) >> 10) * p) >> 15);
+            var fly = PY - ((((a * sr + yb * cr) >> 10) * p) >> 15);
+            a = xv + 176;
+            var frx = PX + ((((a * cr - yb * sr) >> 10) * p) >> 15);
+            var fry = PY - ((((a * sr + yb * cr) >> 10) * p) >> 15);
+            p = FPQ / (dz + 88);
+            a = (xv > 0) ? xv - 176 : xv + 176;
             t0[0] = ax; t0[1] = ay;
+            t1[0] = PX + ((((a * cr - yb * sr) >> 10) * p) >> 15);
+            t1[1] = PY - ((((a * sr + yb * cr) >> 10) * p) >> 15);
             if (xv > 0) {
-                t1[0] = flx + (dx >> 2); t1[1] = fly - (dy >> 2) - (dx >> 3);
                 t2[0] = flx; t2[1] = fly;
                 dc.setColor(op[fb + 1], 0);
             } else {
-                t1[0] = frx - (dx >> 2); t1[1] = fry + (dy >> 2) - (dx >> 3);
                 t2[0] = frx; t2[1] = fry;
                 dc.setColor(op[fb + 2], 0);
             }
@@ -3392,73 +3141,86 @@ class RiftView extends WatchUi.View {
         } else if (t == 2) {
             var yc = yb + 272 + ((sinT[((mTime >> 3) + ri * 40) & 255] * 24) >> 10);
             p = FPQ / dz;
-            A = (cr * p) >> 10;
-            B = (sr * p) >> 10;
-            var sx = PX + ((xv * A - yc * B) >> 15);
-            var sy = PY - ((xv * B + yc * A) >> 15);
-            var q = mQd;
-            var q0 = q[0], q1 = q[1], q2 = q[2], q3 = q[3];
-            var vx = -(184 * B) >> 15;
-            var vy = -(184 * A) >> 15;
-            var hx = (128 * A) >> 15;
-            var hy = -(128 * B) >> 15;
-            if (dz > 1400) {
-                q0[0] = sx + vx; q0[1] = sy + vy;
-                q1[0] = sx + hx; q1[1] = sy + hy;
-                q2[0] = sx - vx; q2[1] = sy - vy;
-                q3[0] = sx - hx; q3[1] = sy - hy;
+            var sx = PX + ((((xv * cr - yc * sr) >> 10) * p) >> 15);
+            var sy = PY - ((((xv * sr + yc * cr) >> 10) * p) >> 15);
+            if (dz > 2700) {
+                // far: a flat diamond is indistinguishable
+                var q = mQd;
+                a = (128 * p) >> 15;
+                b = (184 * p) >> 15;
+                q[0][0] = sx; q[0][1] = sy - b;
+                q[1][0] = sx + a; q[1][1] = sy;
+                q[2][0] = sx; q[2][1] = sy + b;
+                q[3][0] = sx - a; q[3][1] = sy;
                 dc.setColor(op[fb + 4], 0);
                 dc.fillPolygon(q);
                 return;
             }
-            // spinning crystal: two shaded facets separated by a rotating front ridge
-            var th = ((mTime >> 2) + ri * 29) & 63;
-            var u = (th - 32) * 30;
-            var mx = sx + ((hx * u) >> 10);
-            var my = sy + ((hy * u) >> 10);
-            q0[0] = sx + vx; q0[1] = sy + vy;
-            q1[0] = mx; q1[1] = my;
-            q2[0] = sx - vx; q2[1] = sy - vy;
-            q3[0] = sx - hx; q3[1] = sy - hy;
-            dc.setColor(op[fb + ((th < 24) ? 3 : 4)], 0);
-            dc.fillPolygon(q);
-            q3[0] = sx + hx; q3[1] = sy + hy;
-            dc.setColor(op[fb + ((th < 40) ? 5 : 4)], 0);
-            dc.fillPolygon(q);
+            // spinning octahedron: four equator points, two poles
+            var s = sinT, ex = mEx, ey = mEy;
+            var th = ((mTime >> 2) + ri * 29) & 255;
+            var i, pe;
+            for (i = 0; i < 4; i++) {
+                a = xv + ((128 * s[(th + i * 64 + 64) & 255]) >> 10);
+                pe = FPQ / (dz + ((64 * s[(th + i * 64) & 255]) >> 10));
+                ex[i] = PX + ((((a * cr - yc * sr) >> 10) * pe) >> 15);
+                ey[i] = PY - ((((a * sr + yc * cr) >> 10) * pe) >> 15);
+            }
+            b = yc + 184;
+            var tx = PX + ((((xv * cr - b * sr) >> 10) * p) >> 15);
+            var ty = PY - ((((xv * sr + b * cr) >> 10) * p) >> 15);
+            b = yc - 184;
+            var bx = PX + ((((xv * cr - b * sr) >> 10) * p) >> 15);
+            var by = PY - ((((xv * sr + b * cr) >> 10) * p) >> 15);
+            var n, j, sh;
+            for (i = 0; i < 4; i++) {
+                n = (th + i * 64 + 32) & 255;
+                if (s[n] < 0) {
+                    // facet normal points at the camera; light from the left
+                    a = s[(n + 64) & 255];
+                    sh = (a < -300) ? 3 : ((a < 400) ? 4 : 5);
+                    j = (i + 1) & 3;
+                    t1[0] = ex[i]; t1[1] = ey[i];
+                    t2[0] = ex[j]; t2[1] = ey[j];
+                    t0[0] = tx; t0[1] = ty;
+                    dc.setColor(op[fb + sh], 0);
+                    dc.fillPolygon(tri);
+                    t0[0] = bx; t0[1] = by;
+                    dc.setColor(op[fb + ((sh < 5) ? sh + 1 : 5)], 0);
+                    dc.fillPolygon(tri);
+                }
+            }
         } else {
             // boost pad lying across the strip beyond row k
             var q = mQd;
             var q0 = q[0], q1 = q[1], q2 = q[2], q3 = q[3];
-            var tri = mTri;
-            var t0 = tri[0], t1 = tri[1], t2 = tri[2];
             var xv1 = xv + rowOff[k] - rowOff[k + 1];
             var y0 = yb + 8;
             var y1 = rfl[(ri + 1) & 31] - fCamY + 8;
-            p = FPQ / dz;
-            A = (cr * p) >> 10;
-            B = (sr * p) >> 10;
-            var cx0 = PX + ((xv * A - y0 * B) >> 15);
-            var cy0 = PY - ((xv * B + y0 * A) >> 15);
-            var dx0 = (272 * A) >> 15;
-            var dy0 = (272 * B) >> 15;
-            p = FPQ / rowDz[k + 1];
-            A = (cr * p) >> 10;
-            B = (sr * p) >> 10;
-            var cx1 = PX + ((xv1 * A - y1 * B) >> 15);
-            var cy1 = PY - ((xv1 * B + y1 * A) >> 15);
-            var dx1 = (272 * A) >> 15;
-            var dy1 = (272 * B) >> 15;
-            q0[0] = cx0 - dx0; q0[1] = cy0 + dy0;
-            q1[0] = cx0 + dx0; q1[1] = cy0 - dy0;
-            q2[0] = cx1 + dx1; q2[1] = cy1 - dy1;
-            q3[0] = cx1 - dx1; q3[1] = cy1 + dy1;
+            var p1 = rowP[k + 1];
+            p = rowP[k];
+            a = xv - 272;
+            q0[0] = PX + ((((a * cr - y0 * sr) >> 10) * p) >> 15);
+            q0[1] = PY - ((((a * sr + y0 * cr) >> 10) * p) >> 15);
+            a = xv + 272;
+            q1[0] = PX + ((((a * cr - y0 * sr) >> 10) * p) >> 15);
+            q1[1] = PY - ((((a * sr + y0 * cr) >> 10) * p) >> 15);
+            a = xv1 + 272;
+            q2[0] = PX + ((((a * cr - y1 * sr) >> 10) * p1) >> 15);
+            q2[1] = PY - ((((a * sr + y1 * cr) >> 10) * p1) >> 15);
+            a = xv1 - 272;
+            q3[0] = PX + ((((a * cr - y1 * sr) >> 10) * p1) >> 15);
+            q3[1] = PY - ((((a * sr + y1 * cr) >> 10) * p1) >> 15);
             dc.setColor(op[fb + 6], 0);
             dc.fillPolygon(q);
-            dx0 = (dx0 * 141) >> 8;
-            dy0 = (dy0 * 141) >> 8;
-            t0[0] = cx0 - dx0; t0[1] = cy0 + dy0;
-            t1[0] = cx0 + dx0; t1[1] = cy0 - dy0;
-            t2[0] = cx1; t2[1] = cy1;
+            a = xv - 150;
+            t0[0] = PX + ((((a * cr - y0 * sr) >> 10) * p) >> 15);
+            t0[1] = PY - ((((a * sr + y0 * cr) >> 10) * p) >> 15);
+            a = xv + 150;
+            t1[0] = PX + ((((a * cr - y0 * sr) >> 10) * p) >> 15);
+            t1[1] = PY - ((((a * sr + y0 * cr) >> 10) * p) >> 15);
+            t2[0] = PX + ((((xv1 * cr - y1 * sr) >> 10) * p1) >> 15);
+            t2[1] = PY - ((((xv1 * sr + y1 * cr) >> 10) * p1) >> 15);
             dc.setColor(op[fb + 7], 0);
             dc.fillPolygon(tri);
         }

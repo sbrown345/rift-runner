@@ -5,12 +5,12 @@
   "costsFrom": "fenix9pro51mm",
   "timingsFrom": "fenix9pro51mm, firmware 7.22 (Connect IQ 6.0.3), measured 2026-12-16",
   "frames": 60,
-  "watchMs": 2274.924973421477,
-  "frameP95Ms": 40.2,
+  "watchMs": 2735.6522236958463,
+  "frameP95Ms": 50.59,
   "totals": {
-    "bytecodeMs": 17.535867333333364,
-    "nativeMs": 10.027968362129352,
-    "totalMs": 27.563835695462718
+    "bytecodeMs": 23.288172833333444,
+    "nativeMs": 14.23797808513406,
+    "totalMs": 37.52615091846749
   },
   "rows": [
     {
@@ -21,15 +21,15 @@
     },
     {
       "key": "RiftView.autopilot",
-      "bytecodeMs": 0.176317666666667,
+      "bytecodeMs": 0.18943800000000052,
       "nativeMs": 0,
-      "totalMs": 0.176317666666667
+      "totalMs": 0.18943800000000052
     },
     {
       "key": "RiftView.drawObj",
-      "bytecodeMs": 2.3562460000000045,
-      "nativeMs": 1.2704665000000015,
-      "totalMs": 3.626712500000006
+      "bytecodeMs": 3.799503999999975,
+      "nativeMs": 1.8004949999999977,
+      "totalMs": 5.599998999999973
     },
     {
       "key": "RiftView.drawParts",
@@ -51,9 +51,9 @@
     },
     {
       "key": "RiftView.genRow",
-      "bytecodeMs": 0.19001399999999988,
+      "bytecodeMs": 0.20839716666666738,
       "nativeMs": 0,
-      "totalMs": 0.19001399999999988
+      "totalMs": 0.20839716666666738
     },
     {
       "key": "RiftView.govern",
@@ -63,15 +63,15 @@
     },
     {
       "key": "RiftView.halfFill",
-      "bytecodeMs": 3.677896999999995,
-      "nativeMs": 4.881683666666648,
-      "totalMs": 8.559580666666642
+      "bytecodeMs": 4.289830500000021,
+      "nativeMs": 6.690776333333332,
+      "totalMs": 10.980606833333352
     },
     {
       "key": "RiftView.halfProject",
-      "bytecodeMs": 4.885744500000054,
+      "bytecodeMs": 6.697175666666737,
       "nativeMs": 0,
-      "totalMs": 4.885744500000054
+      "totalMs": 6.697175666666737
     },
     {
       "key": "RiftView.hookDc",
@@ -81,15 +81,15 @@
     },
     {
       "key": "RiftView.hud",
-      "bytecodeMs": 0.27621833333333345,
+      "bytecodeMs": 0.28061166666666687,
       "nativeMs": 0,
-      "totalMs": 0.27621833333333345
+      "totalMs": 0.28061166666666687
     },
     {
       "key": "RiftView.lightRow",
-      "bytecodeMs": 0.11632383333333343,
+      "bytecodeMs": 0.1196371666666663,
       "nativeMs": 0,
-      "totalMs": 0.11632383333333343
+      "totalMs": 0.1196371666666663
     },
     {
       "key": "RiftView.music",
@@ -105,21 +105,21 @@
     },
     {
       "key": "RiftView.placeObj",
-      "bytecodeMs": 0.028777500000000046,
+      "bytecodeMs": 0.03136800000000005,
       "nativeMs": 0,
-      "totalMs": 0.028777500000000046
+      "totalMs": 0.03136800000000005
     },
     {
       "key": "RiftView.render",
-      "bytecodeMs": 0.1910745000000002,
+      "bytecodeMs": 0.18920150000000024,
       "nativeMs": 0.008980000000000007,
-      "totalMs": 0.20005450000000022
+      "totalMs": 0.19818150000000026
     },
     {
       "key": "RiftView.renderFull",
-      "bytecodeMs": 1.920687499999986,
-      "nativeMs": 1.6558017470238093,
-      "totalMs": 3.5764892470237952
+      "bytecodeMs": 3.722100000000049,
+      "nativeMs": 3.48702058035714,
+      "totalMs": 7.209120580357189
     },
     {
       "key": "RiftView.rnd",
@@ -141,9 +141,9 @@
     },
     {
       "key": "RiftView.step",
-      "bytecodeMs": 1.2604784999999927,
+      "bytecodeMs": 1.2645336666666602,
       "nativeMs": 0,
-      "totalMs": 1.2604784999999927
+      "totalMs": 1.2645336666666602
     },
     {
       "key": "RiftView.syncZones",
@@ -153,28 +153,36 @@
     },
     {
       "key": "RiftView.tick0",
-      "bytecodeMs": 0.03629250000000002,
-      "nativeMs": 0.01188749999999999,
-      "totalMs": 0.04818000000000001
+      "bytecodeMs": 0.04355100000000002,
+      "nativeMs": 0.014264999999999986,
+      "totalMs": 0.057816000000000006
     },
     {
       "key": "RiftView.tick1",
-      "bytecodeMs": 0.026865000000000007,
-      "nativeMs": 0.01188749999999999,
-      "totalMs": 0.038752499999999995
+      "bytecodeMs": 0.032238,
+      "nativeMs": 0.014264999999999986,
+      "totalMs": 0.04650299999999999
     },
     {
       "key": "RiftView.tick2",
-      "bytecodeMs": 0.026865000000000007,
-      "nativeMs": 0.01188749999999999,
-      "totalMs": 0.038752499999999995
+      "bytecodeMs": 0.031641,
+      "nativeMs": 0.01400083333333332,
+      "totalMs": 0.04564183333333332
     },
     {
       "key": "RiftView.txt",
-      "bytecodeMs": 0.5891599999999986,
-      "nativeMs": 0.8273227814368824,
-      "totalMs": 1.416482781436881
+      "bytecodeMs": 0.6120399999999988,
+      "nativeMs": 0.860124171108244,
+      "totalMs": 1.472164171108243
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "kind": "droppedTicks",
+      "count": 1,
+      "where": "source/RiftView.mc:859 tick2",
+      "detail": "1 ticks dropped over 1 late firings",
+      "fix": "Repeating timer ticks don't queue on the watch: a tick due during a long frame is dropped. Keep frames shorter than the timer's period, or count elapsed time with System.getTimer() instead of ticks."
+    }
+  ]
 }
