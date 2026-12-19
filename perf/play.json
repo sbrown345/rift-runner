@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "by": "fn",
+  "device": "fenix9pro51mm",
+  "costsFrom": "fenix9pro51mm",
+  "timingsFrom": "fenix9pro51mm, firmware 7.22 (Connect IQ 6.0.3), measured 2026-12-16",
+  "frames": 60,
+  "watchMs": 2223.33207030827,
+  "frameP95Ms": 39.37,
+  "totals": {
+    "bytecodeMs": 17.147392166666656,
+    "nativeMs": 9.143684572297051,
+    "totalMs": 26.291076738963714
+  },
+  "rows": [
+    {
+      "key": "(no bytecode caller)",
+      "bytecodeMs": 0.00009999999999999991,
+      "nativeMs": 0,
+      "totalMs": 0.00009999999999999991
+    },
+    {
+      "key": "RiftView.buzz",
+      "bytecodeMs": 0.009466666666666667,
+      "nativeMs": 0.16741499999999998,
+      "totalMs": 0.17688166666666666
+    },
+    {
+      "key": "RiftView.crossRow",
+      "bytecodeMs": 0.004231499999999999,
+      "nativeMs": 0,
+      "totalMs": 0.004231499999999999
+    },
+    {
+      "key": "RiftView.drawObj",
+      "bytecodeMs": 0.9520166666666587,
+      "nativeMs": 0.4271379999999996,
+      "totalMs": 1.3791546666666583
+    },
+    {
+      "key": "RiftView.drawParts",
+      "bytecodeMs": 0.5205651666666661,
+      "nativeMs": 0.5039713333333358,
+      "totalMs": 1.024536500000002
+    },
+    {
+      "key": "RiftView.drawShip",
+      "bytecodeMs": 0.41154450000000076,
+      "nativeMs": 0.18908430583501018,
+      "totalMs": 0.600628805835011
+    },
+    {
+      "key": "RiftView.drawSpeaker",
+      "bytecodeMs": 0.026250000000000006,
+      "nativeMs": 0,
+      "totalMs": 0.026250000000000006
+    },
+    {
+      "key": "RiftView.genRow",
+      "bytecodeMs": 0.1434406666666668,
+      "nativeMs": 0,
+      "totalMs": 0.1434406666666668
+    },
+    {
+      "key": "RiftView.govern",
+      "bytecodeMs": 0.14181950000000038,
+      "nativeMs": 0,
+      "totalMs": 0.14181950000000038
+    },
+    {
+      "key": "RiftView.halfFill",
+      "bytecodeMs": 3.580017166666658,
+      "nativeMs": 4.8085639999999845,
+      "totalMs": 8.388581166666643
+    },
+    {
+      "key": "RiftView.halfProject",
+      "bytecodeMs": 4.824645833333362,
+      "nativeMs": 0,
+      "totalMs": 4.824645833333362
+    },
+    {
+      "key": "RiftView.hookDc",
+      "bytecodeMs": 0.01223999999999999,
+      "nativeMs": 0,
+      "totalMs": 0.01223999999999999
+    },
+    {
+      "key": "RiftView.hud",
+      "bytecodeMs": 0.9585699999999986,
+      "nativeMs": 1.3032013527715804,
+      "totalMs": 2.261771352771579
+    },
+    {
+      "key": "RiftView.lightRow",
+      "bytecodeMs": 0.08985216666666695,
+      "nativeMs": 0,
+      "totalMs": 0.08985216666666695
+    },
+    {
+      "key": "RiftView.music",
+      "bytecodeMs": 0.10134000000000003,
+      "nativeMs": 0,
+      "totalMs": 0.10134000000000003
+    },
+    {
+      "key": "RiftView.onUpdate",
+      "bytecodeMs": 0.45874000000000154,
+      "nativeMs": 0.02818999999999997,
+      "totalMs": 0.48693000000000153
+    },
+    {
+      "key": "RiftView.placeObj",
+      "bytecodeMs": 0.024496000000000018,
+      "nativeMs": 0,
+      "totalMs": 0.024496000000000018
+    },
+    {
+      "key": "RiftView.render",
+      "bytecodeMs": 0.18139733333333358,
+      "nativeMs": 0.008980000000000007,
+      "totalMs": 0.1903773333333336
+    },
+    {
+      "key": "RiftView.renderFull",
+      "bytecodeMs": 1.9248399999999855,
+      "nativeMs": 1.6722705803571427,
+      "totalMs": 3.5971105803571284
+    },
+    {
+      "key": "RiftView.rnd",
+      "bytecodeMs": 0.04612950000000002,
+      "nativeMs": 0,
+      "totalMs": 0.04612950000000002
+    },
+    {
+      "key": "RiftView.setMult",
+      "bytecodeMs": 0.023391999999999996,
+      "nativeMs": 0,
+      "totalMs": 0.023391999999999996
+    },
+    {
+      "key": "RiftView.sfx",
+      "bytecodeMs": 0.0020675,
+      "nativeMs": 0,
+      "totalMs": 0.0020675
+    },
+    {
+      "key": "RiftView.soundIsOn",
+      "bytecodeMs": 0.0020675,
+      "nativeMs": 0,
+      "totalMs": 0.0020675
+    },
+    {
+      "key": "RiftView.spawn",
+      "bytecodeMs": 0.07779733333333338,
+      "nativeMs": 0,
+      "totalMs": 0.07779733333333338
+    },
+    {
+      "key": "RiftView.speakerAt",
+      "bytecodeMs": 0.04026000000000003,
+      "nativeMs": 0,
+      "totalMs": 0.04026000000000003
+    },
+    {
+      "key": "RiftView.step",
+      "bytecodeMs": 2.4470931666666575,
+      "nativeMs": 0,
+      "totalMs": 2.4470931666666575
+    },
+    {
+      "key": "RiftView.syncZones",
+      "bytecodeMs": 0.054990000000000025,
+      "nativeMs": 0,
+      "totalMs": 0.054990000000000025
+    },
+    {
+      "key": "RiftView.tick0",
+      "bytecodeMs": 0.03548600000000001,
+      "nativeMs": 0.011623333333333324,
+      "totalMs": 0.04710933333333334
+    },
+    {
+      "key": "RiftView.tick1",
+      "bytecodeMs": 0.026268000000000007,
+      "nativeMs": 0.011623333333333324,
+      "totalMs": 0.037891333333333325
+    },
+    {
+      "key": "RiftView.tick2",
+      "bytecodeMs": 0.026268000000000007,
+      "nativeMs": 0.011623333333333324,
+      "totalMs": 0.037891333333333325
+    }
+  ],
+  "findings": []
+}

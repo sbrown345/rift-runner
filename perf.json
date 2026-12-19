@@ -9,13 +9,18 @@
     },
     {
       "name": "boost-steer",
-      "script": "wait 2s; press enter; wait 2s; tap 233 233; wait 1s; press up; wait 1s; tap 233 233; wait 1s; press down",
+      "script": "wait 2s; press enter; wait 2s; press enter; tap 120 300; wait 1s; press up; wait 1s; press enter; tap 350 300; wait 1s; press down",
       "frames": 60
     },
     {
       "name": "sustained-boost",
       "script": "wait 2s; press enter; wait 6s",
-      "measure": "hold enter 3s"
+      "measure": "press enter; wait 800ms; press enter; wait 800ms; press enter; wait 800ms; press enter; wait 600ms"
+    },
+    {
+      "name": "hold-steer",
+      "script": "wait 2s; press enter; wait 4s",
+      "measure": "drag 120 300 121 300 1500; drag 350 300 351 300 1500"
     },
     {
       "name": "title",

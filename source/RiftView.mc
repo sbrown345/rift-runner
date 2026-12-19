@@ -24,8 +24,9 @@ const ST_PLAY = 1;
 const ST_DEAD = 2;
 const ST_PAUSE = 3;
 const ST_RES = 4;       // benchmark results on screen
-const DRAG_THRESHOLD_PX = 8;
-const DRAG_FULL_WIDTH_FRACTION = 0.3;
+const STEP_MS = 180;        // one press steers at full lock this long
+const STEP_REPEAT_MS = 300; // a finger held on one half steps again this often
+const BOOST_TAP_MS = 900;
 
 (:debug)
 const DIAGNOSTICS = true;
@@ -201,14 +202,14 @@ class RiftView extends WatchUi.View {
     var mAuto = false;
 
     // ---- input
-    var mKeyL = false;
-    var mKeyR = false;
-    var mBoostHeld = false;
     var mBoostT = 0;
-    var mDragX0 as Number or Null = null;
-    var mDragSteer as Float = 0.0;
     var mNudge = 0.0;
     var mNudgeT = 0;
+    var mHold = 0;          // -1 or 1 while a finger rests on that half in a run
+    var mRepeatAt = 0;
+    var mZones = null;
+    var mZonesOn = false;
+    var mSoundOn = false;   // every launch starts silent until the speaker is tapped
     var mTilt = false;
     var mAx = 0;
     var mAx0 = 0;
@@ -763,7 +764,7 @@ class RiftView extends WatchUi.View {
 
     function onHide() {
         stopTimers();
-        endDrag();
+        lift();
         if (mPerf >= 0) { endPerf(false); }
         if (mTilt) {
             try {
@@ -932,7 +933,7 @@ class RiftView extends WatchUi.View {
         mShield = 3; mEnergy = 0.5; mChain = 0; mMult = 1; mMultStr = ""; mDiff = 0.0;
         mInvuln = 0.0; mFlash = 0.0; mShake = 0.0; mScrape = false; mDeadT = 0.0;
         mNewBest = false; mFanfare = false; mBoostT = 0; mNudgeT = 0; mTiltF = 0.0;
-        endDrag();
+        lift();
         for (var i = 0; i < 8; i++) { pLife[i] = 0; }
         pUntil = 0;
     }
@@ -1103,62 +1104,117 @@ class RiftView extends WatchUi.View {
 
     // ------------------------------------------------------------------ input
 
-    function keySteer(dir, down) {
-        if (mState == ST_RES) {
-            if (down) { pageResults(dir); }
-            return;
-        }
-        if (dir < 0) { mKeyL = down; } else { mKeyR = down; }
+    //! UP and DOWN step once per press. Holding them is not a control: on the
+    //! fenix 9 Pro a held UP opens the menu and a held DOWN the user's shortcut.
+    function keySteer(dir) {
+        if (mState == ST_RES) { pageResults(dir); return; }
+        if (mState == ST_PLAY && mPerf < 0) { stepSide(dir); }
     }
 
-    function action(down) {
+    function action() {
         if (mPerf >= 0) { return; }
-        mBoostHeld = down;
-        if (!down) { return; }
         if (mState == ST_RES) { pageResults(1); return; }
         if (mState == ST_TITLE) { startGame(); }
+        else if (mState == ST_PLAY) { mBoostT = BOOST_TAP_MS; }
         else if (mState == ST_PAUSE) { resume(); }
         else if (mState == ST_DEAD && mDeadT > 1.2) { startGame(); }
     }
 
-    function tap(x, y) {
+    //! In a run the whole screen steers: a press on either half is one step.
+    function press(x, y) {
         if (mPerf >= 0) { return; }
-        if (mState != ST_PLAY) {
-            mBoostHeld = false;
-            action(true);
-            mBoostHeld = false;
-            return;
-        }
-        if (x < mW / 3) { mNudge = -1.0; mNudgeT = 180; }
-        else if (x > (mW * 2) / 3) { mNudge = 1.0; mNudgeT = 180; }
-        else { mBoostT = 900; }
+        if (mState == ST_PLAY) { stepSide(sideOf(x)); return; }
+        if (tapSpeaker(x, y)) { return; }
+        action();
     }
 
-    function drag(type as WatchUi.DragType, x as Number) as Void {
-        if (mState != ST_PLAY || mPerf >= 0) { return; }
-        var v = 0.0;
-        if (type == WatchUi.DRAG_TYPE_START) {
-            mDragX0 = x;
-        } else if (mDragX0 == null) {
-            return;
-        } else if (type == WatchUi.DRAG_TYPE_STOP) {
-            mDragX0 = null;
+    function sideOf(x) {
+        return (x < mW / 2) ? -1 : 1;
+    }
+
+    //! A finger resting on one half steps at once, then again every
+    //! STEP_REPEAT_MS until it lifts. @return false outside a run
+    function finger(side) {
+        if (mState != ST_PLAY || mPerf >= 0) { return false; }
+        if (side != mHold) {
+            mHold = side;
+            stepSide(side);
+        }
+        return true;
+    }
+
+    function lift() {
+        mHold = 0;
+    }
+
+    function stepSide(side) {
+        mNudge = side.toFloat();
+        mNudgeT = STEP_MS;
+        mRepeatAt = mTime + STEP_REPEAT_MS;
+    }
+
+    //! Two invisible halves hear a finger land, which no other touch event
+    //! reports. Only in a run, so taps reach the title, pause and menus.
+    function syncZones() {
+        var on = mState == ST_PLAY && mPerf < 0;
+        if (on == mZonesOn) { return; }
+        mZonesOn = on;
+        if (on && mZones == null) {
+            var half = mW / 2;
+            mZones = [
+                new WatchUi.Selectable({:identifier => -1, :locX => 0, :locY => 0, :width => half, :height => mH}),
+                new WatchUi.Selectable({:identifier => 1, :locX => half, :locY => 0, :width => mW - half, :height => mH})
+            ];
+        }
+        setLayout(on ? mZones : []);
+        if (!on) { lift(); }
+    }
+
+    function speakerAt() {
+        if (mState == ST_TITLE && mPerf < 0) { return [mW / 2, (mH * 8) / 100]; }
+        if (mState == ST_PAUSE) { return [mW / 2, (mH * 80) / 100]; }
+        return null;
+    }
+
+    function soundIsOn() {
+        return mSoundOn && (mOpt & OPT_SOUND) != 0;
+    }
+
+    //! Turns sound on for this launch only. The saved Sound option chooses
+    //! what plays once it is on, so tapping a crossed-out speaker switches it on too.
+    function tapSpeaker(x, y) {
+        var p = speakerAt();
+        if (p == null || (p[0] - x).abs() > 40 || (p[1] - y).abs() > 40) { return false; }
+        if (soundIsOn()) {
+            mSoundOn = false;
         } else {
-            var dx = x - mDragX0;
-            if (dx >= DRAG_THRESHOLD_PX || dx <= -DRAG_THRESHOLD_PX) {
-                v = dx / (mW * DRAG_FULL_WIDTH_FRACTION);
-                if (v > 1.0) { v = 1.0; } else if (v < -1.0) { v = -1.0; }
-            }
+            mSoundOn = true;
+            if ((mOpt & OPT_SOUND) == 0) { setOpt(OPT_SOUND, true); }
         }
-        if (v != mDragSteer) {
-            mDragSteer = v;
-            WatchUi.requestUpdate();
-        }
+        WatchUi.requestUpdate();
+        return true;
     }
 
-    function endDrag() as Void {
-        mDragX0 = null;
-        mDragSteer = 0.0;
+    function drawSpeaker(dc) {
+        var p = speakerAt();
+        if (p == null) { return; }
+        var x = p[0], y = p[1];
+        var on = soundIsOn();
+        dc.setColor(0x0A0620, -1);
+        dc.fillCircle(x, y, 25);
+        dc.setColor(on ? 0x5CFFB0 : 0xFFC890, -1);
+        dc.setPenWidth(2);
+        dc.drawCircle(x, y, 25);
+        dc.fillPolygon([[x - 15, y - 5], [x - 9, y - 5], [x - 1, y - 12], [x - 1, y + 12], [x - 9, y + 5], [x - 15, y + 5]]);
+        dc.setPenWidth(3);
+        if (on) {
+            dc.drawArc(x - 1, y, 9, Graphics.ARC_COUNTER_CLOCKWISE, 318, 42);
+            dc.drawArc(x - 1, y, 16, Graphics.ARC_COUNTER_CLOCKWISE, 318, 42);
+        } else {
+            dc.drawLine(x + 5, y - 5, x + 15, y + 5);
+            dc.drawLine(x + 5, y + 5, x + 15, y - 5);
+        }
+        dc.setPenWidth(1);
     }
 
     //! @return true when the press was consumed
@@ -1175,7 +1231,7 @@ class RiftView extends WatchUi.View {
         if (mState == ST_PLAY) {
             if (fromKey) {
                 mState = ST_PAUSE;
-                endDrag();
+                lift();
                 setPace(1);
                 sfx(8, 2);
             }
@@ -1259,6 +1315,10 @@ class RiftView extends WatchUi.View {
 
     function openMenu() {
         if (mLoad < 20 || mPerf >= 0) { return; }
+        // a touch that lands on a Selectable sends no tap, so the menu would hear none
+        mZonesOn = false;
+        setLayout([]);
+        lift();
         WatchUi.pushView(buildMenu(), new RiftMenuDelegate(self), WatchUi.SLIDE_UP);
     }
 
@@ -1279,8 +1339,7 @@ class RiftView extends WatchUi.View {
         mBench = 0;
         mShipX = 0.0; mVx = 0.0; mBank = 0.0; mCamX = 0.0; mPitch = 0.0; mHeading = 0.0;
         mTime = 0; mLaneX = 0; mLaneDx = 0;
-        mKeyL = false; mKeyR = false; mBoostHeld = false;
-        endDrag();
+        lift();
         mLoad = 11;         // load steps 11..19 rebuild the world from its seed
         if (mPace != 0) { setPace(3); }
     }
@@ -1438,8 +1497,7 @@ class RiftView extends WatchUi.View {
         // the arm has moved while the game was paused
         if (mTilt && mTiltRate == 0) { zeroTwist(); }
         mLast = System.getTimer();
-        mKeyL = false; mKeyR = false; mBoostHeld = false;
-        endDrag();
+        lift();
         setPace(3);
     }
 
@@ -1455,7 +1513,6 @@ class RiftView extends WatchUi.View {
         sfx(0, 2);
         mMusPos = 0;
         mState = ST_PLAY;
-        mKeyL = false; mKeyR = false; mBoostHeld = false;
         if (mTilt) { zeroWrist(); }
         if (mPaceTarget < 3 && mUpLock == 0) { setPace(3); }
     }
@@ -1661,7 +1718,7 @@ class RiftView extends WatchUi.View {
 
     //! Play effect i. One already playing is cut off unless it matters more.
     function sfx(i, pri) {
-        if ((mOpt & OPT_SOUND) == 0 || mPerf >= 0) { return; }
+        if (!soundIsOn() || mPerf >= 0) { return; }
         var now = System.getTimer();
         if (now < mSndEnd && pri < mSndPri) { return; }
         if (mAud != null && (mOpt & OPT_WAV) != 0) {
@@ -1706,7 +1763,7 @@ class RiftView extends WatchUi.View {
     //! one is due, and pick the bar back up at the right note after an effect
     //! has cut into it.
     function music(now) {
-        var want = (mOpt & 12288) == 12288 && mPerf < 0 && (mState == ST_PLAY || mState == ST_TITLE);
+        var want = mSoundOn && (mOpt & 12288) == 12288 && mPerf < 0 && (mState == ST_PLAY || mState == ST_TITLE);
         var aud = mAud != null && (mOpt & OPT_WAV) != 0;
         if (mMusOn) {
             if (!want || !aud) {
@@ -1804,9 +1861,7 @@ class RiftView extends WatchUi.View {
         if (st == ST_TITLE || mAuto) {
             steer = autopilot();
         } else if (st == ST_PLAY) {
-            if (mKeyL) { steer -= 1.0; }
-            if (mKeyR) { steer += 1.0; }
-            steer += mDragSteer;
+            if (mHold != 0 && mTime >= mRepeatAt) { stepSide(mHold); }
             if (mNudgeT > 0) { steer += mNudge; mNudgeT -= dtms; }
             if (mTilt && mTiltRate == 0) {
                 // Twist: how far the watch has turned from straight ahead.
@@ -1850,7 +1905,7 @@ class RiftView extends WatchUi.View {
         if (st == ST_PLAY) {
             target = 540.0 + 460.0 * mDiff;
             if (mBoostT > 0) { mBoostT -= dtms; }
-            if ((mBoostHeld || mBoostT > 0) && mEnergy > 0.0) {
+            if (mBoostT > 0 && mEnergy > 0.0) {
                 mBoosting = true;
                 target *= 1.45;
                 mEnergy -= dt * 0.3;
@@ -2070,6 +2125,7 @@ class RiftView extends WatchUi.View {
     function onUpdate(dc) {
         var t0 = System.getTimer();
         var gap = t0 - mTEnd;
+        syncZones();
         // A tilt read stalls the app for a tenth of a second. It is made here,
         // before the frame takes its time step, so the step covers the stall
         // and the frame shows the world where it is now. Made inside the step,
@@ -3817,6 +3873,7 @@ class RiftView extends WatchUi.View {
             label(dc, (h * 58) / 100, Graphics.FONT_XTINY, mNewBest ? "NEW BEST" : "BEST " + mBest, 0xFFC890);
             label(dc, (h * 66) / 100, Graphics.FONT_XTINY, "START to retry", 0x9FE8FF);
         }
+        drawSpeaker(dc);
 
         if (mShowStats) {
             txt(dc, 2, (h * 92) / 100, Graphics.FONT_XTINY, mStatStr, 0xFFFF80, -1, 0);

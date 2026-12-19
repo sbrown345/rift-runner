@@ -151,8 +151,8 @@ class TraceScript {
         if (view.mState == ST_RES && !sShown) {
             sShown = true;
             for (var i = 0; i < view.mRes.size(); i++) { System.println("#L " + view.mRes[i]); }
-            view.keySteer(1, true);
-            view.action(true);
+            view.keySteer(1);
+            view.action();
             view.pageResults(-1);
             System.println("#T page=" + view.mResPage);
         }
@@ -173,8 +173,7 @@ class TraceScript {
             view.mTilt = true;
             view.mTiltRate = 0;
             if (f == 140) {
-                view.action(true);
-                view.action(false);
+                view.action();
             }
             if (f == 160) { view.mH0 = -0.3; }
             if (f == 200) { view.mH0 = 0.4; }
@@ -193,9 +192,9 @@ class TraceScript {
         }
         if (EXP == 8) {
             view.mOpt |= OPT_SOUND | OPT_MUSIC;
+            view.mSoundOn = true;
             if (f == 140) {
-                view.action(true);
-                view.action(false);
+                view.action();
                 view.mAuto = true;
             }
             if (f == 700) { System.println("DONE"); }
@@ -203,33 +202,29 @@ class TraceScript {
         }
         view.mFixedDt = 33;
         view.mOpt = (HALF ? (view.mOpt | OPT_HALF) : (view.mOpt & ~OPT_HALF)) | OPT_SOUND | OPT_MUSIC;
+        view.mSoundOn = true;
         view.mOpt = (FLAT ? (view.mOpt | OPT_FLAT) : (view.mOpt & ~OPT_FLAT));
         view.mOpt = CULL ? (view.mOpt | OPT_CULL) : (view.mOpt & ~OPT_CULL);
         if (f == 24) {
-            view.action(true);
-            view.action(false);
+            view.action();
             view.mAuto = true;
         }
         if (f == 30) {
-            view.drag(WatchUi.DRAG_TYPE_START, view.mW / 2);
-            view.drag(WatchUi.DRAG_TYPE_CONTINUE, 400);
-            view.tap(40, 200);
-            view.keySteer(-1, true);
+            view.finger(1);
+            view.press(40, 200);
+            view.keySteer(-1);
             view.setOpt(OPT_STATS, !view.optOn(OPT_STATS));
         }
         if (f == 31) {
-            view.drag(WatchUi.DRAG_TYPE_STOP, 400);
-            view.keySteer(-1, false);
+            view.lift();
             view.back(false);
             view.back(true);
         }
         if (f == 33) {
-            view.action(true);
-            view.action(false);
+            view.action();
             view.setOpt(OPT_STATS, !view.optOn(OPT_STATS));
         }
-        if (f == 61) { view.mBoostHeld = true; }
-        if (f == 62) { view.mBoostHeld = false; }
+        if (f == 61) { view.action(); }
         if (f == 82) {
             view.mShield = 1;
             view.mInvuln = 0.0;

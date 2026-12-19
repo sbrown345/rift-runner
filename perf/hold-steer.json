@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "by": "fn",
+  "device": "fenix9pro51mm",
+  "costsFrom": "fenix9pro51mm",
+  "timingsFrom": "fenix9pro51mm, firmware 7.22 (Connect IQ 6.0.3), measured 2026-12-16",
+  "frames": 21,
+  "watchMs": 3127.2695372394473,
+  "frameP95Ms": 44.46,
+  "totals": {
+    "bytecodeMs": 23.134841904761902,
+    "nativeMs": 9.84885643346407,
+    "totalMs": 32.98369833822596
+  },
+  "rows": [
+    {
+      "key": "(no bytecode caller)",
+      "bytecodeMs": 0.0014619047619047697,
+      "nativeMs": 0,
+      "totalMs": 0.0014619047619047697
+    },
+    {
+      "key": "RiftDelegate.onDrag",
+      "bytecodeMs": 1.4597495238095182,
+      "nativeMs": 0.23861142857142897,
+      "totalMs": 1.6983609523809473
+    },
+    {
+      "key": "RiftDelegate.onSelectable",
+      "bytecodeMs": 0.019243809523809517,
+      "nativeMs": 0.005131428571428572,
+      "totalMs": 0.02437523809523809
+    },
+    {
+      "key": "RiftView.buzz",
+      "bytecodeMs": 0.04327619047619047,
+      "nativeMs": 0.7653257142857143,
+      "totalMs": 0.8086019047619047
+    },
+    {
+      "key": "RiftView.crossRow",
+      "bytecodeMs": 0.02218238095238098,
+      "nativeMs": 0,
+      "totalMs": 0.02218238095238098
+    },
+    {
+      "key": "RiftView.drawObj",
+      "bytecodeMs": 1.1558800000000007,
+      "nativeMs": 0.5234771428571425,
+      "totalMs": 1.6793571428571432
+    },
+    {
+      "key": "RiftView.drawParts",
+      "bytecodeMs": 0.31938047619047594,
+      "nativeMs": 0.19969619047619042,
+      "totalMs": 0.5190766666666663
+    },
+    {
+      "key": "RiftView.drawShip",
+      "bytecodeMs": 0.4220299999999995,
+      "nativeMs": 0.2269011670020122,
+      "totalMs": 0.6489311670020117
+    },
+    {
+      "key": "RiftView.drawSpeaker",
+      "bytecodeMs": 0.02625,
+      "nativeMs": 0,
+      "totalMs": 0.02625
+    },
+    {
+      "key": "RiftView.finger",
+      "bytecodeMs": 0.7262095238095215,
+      "nativeMs": 0,
+      "totalMs": 0.7262095238095215
+    },
+    {
+      "key": "RiftView.genRow",
+      "bytecodeMs": 0.6811480952380952,
+      "nativeMs": 0,
+      "totalMs": 0.6811480952380952
+    },
+    {
+      "key": "RiftView.govern",
+      "bytecodeMs": 0.14388857142857095,
+      "nativeMs": 0,
+      "totalMs": 0.14388857142857095
+    },
+    {
+      "key": "RiftView.halfFill",
+      "bytecodeMs": 3.571649047619046,
+      "nativeMs": 4.77946190476191,
+      "totalMs": 8.351110952380957
+    },
+    {
+      "key": "RiftView.halfProject",
+      "bytecodeMs": 4.931573333333351,
+      "nativeMs": 0,
+      "totalMs": 4.931573333333351
+    },
+    {
+      "key": "RiftView.hookDc",
+      "bytecodeMs": 0.012240000000000004,
+      "nativeMs": 0,
+      "totalMs": 0.012240000000000004
+    },
+    {
+      "key": "RiftView.hud",
+      "bytecodeMs": 0.9585700000000019,
+      "nativeMs": 1.303201352771578,
+      "totalMs": 2.26177135277158
+    },
+    {
+      "key": "RiftView.lift",
+      "bytecodeMs": 0.0024314285714285714,
+      "nativeMs": 0,
+      "totalMs": 0.0024314285714285714
+    },
+    {
+      "key": "RiftView.lightRow",
+      "bytecodeMs": 0.36709428571428787,
+      "nativeMs": 0,
+      "totalMs": 0.36709428571428787
+    },
+    {
+      "key": "RiftView.music",
+      "bytecodeMs": 0.1013399999999999,
+      "nativeMs": 0,
+      "totalMs": 0.1013399999999999
+    },
+    {
+      "key": "RiftView.onUpdate",
+      "bytecodeMs": 0.47766380952381104,
+      "nativeMs": 0.028189999999999996,
+      "totalMs": 0.505853809523811
+    },
+    {
+      "key": "RiftView.placeObj",
+      "bytecodeMs": 0.10854857142857145,
+      "nativeMs": 0,
+      "totalMs": 0.10854857142857145
+    },
+    {
+      "key": "RiftView.render",
+      "bytecodeMs": 0.1833595238095236,
+      "nativeMs": 0.008979999999999998,
+      "totalMs": 0.1923395238095236
+    },
+    {
+      "key": "RiftView.renderFull",
+      "bytecodeMs": 1.9140542857143068,
+      "nativeMs": 1.6294943898809524,
+      "totalMs": 3.5435486755952588
+    },
+    {
+      "key": "RiftView.rnd",
+      "bytecodeMs": 0.1033714285714286,
+      "nativeMs": 0,
+      "totalMs": 0.1033714285714286
+    },
+    {
+      "key": "RiftView.setMult",
+      "bytecodeMs": 0.04594857142857144,
+      "nativeMs": 0,
+      "totalMs": 0.04594857142857144
+    },
+    {
+      "key": "RiftView.sfx",
+      "bytecodeMs": 0.009451428571428569,
+      "nativeMs": 0,
+      "totalMs": 0.009451428571428569
+    },
+    {
+      "key": "RiftView.sideOf",
+      "bytecodeMs": 0.3713285714285704,
+      "nativeMs": 0,
+      "totalMs": 0.3713285714285704
+    },
+    {
+      "key": "RiftView.soundIsOn",
+      "bytecodeMs": 0.009451428571428569,
+      "nativeMs": 0,
+      "totalMs": 0.009451428571428569
+    },
+    {
+      "key": "RiftView.spawn",
+      "bytecodeMs": 0.13892380952380934,
+      "nativeMs": 0,
+      "totalMs": 0.13892380952380934
+    },
+    {
+      "key": "RiftView.speakerAt",
+      "bytecodeMs": 0.04026,
+      "nativeMs": 0,
+      "totalMs": 0.04026
+    },
+    {
+      "key": "RiftView.step",
+      "bytecodeMs": 4.323569999999962,
+      "nativeMs": 0,
+      "totalMs": 4.323569999999962
+    },
+    {
+      "key": "RiftView.stepSide",
+      "bytecodeMs": 0.033947619047619046,
+      "nativeMs": 0,
+      "totalMs": 0.033947619047619046
+    },
+    {
+      "key": "RiftView.syncZones",
+      "bytecodeMs": 0.05499,
+      "nativeMs": 0,
+      "totalMs": 0.05499
+    },
+    {
+      "key": "RiftView.tick0",
+      "bytecodeMs": 0.14286571428571435,
+      "nativeMs": 0.04679523809523804,
+      "totalMs": 0.18966095238095237
+    },
+    {
+      "key": "RiftView.tick1",
+      "bytecodeMs": 0.10575428571428572,
+      "nativeMs": 0.04679523809523804,
+      "totalMs": 0.15254952380952377
+    },
+    {
+      "key": "RiftView.tick2",
+      "bytecodeMs": 0.10575428571428572,
+      "nativeMs": 0.04679523809523804,
+      "totalMs": 0.15254952380952377
+    }
+  ],
+  "findings": [
+    {
+      "kind": "inputLatency",
+      "count": 136,
+      "where": "drag 1 at 7914.48 ms",
+      "stats": {
+        "deliveredP50Ms": 21.18,
+        "deliveredMaxMs": 45.02,
+        "shownP50Ms": 50.79,
+        "shownMaxMs": 76.94
+      },
+      "detail": "136 of 280 inputs waited longer than one frame floor: press to delivery p50 21.18 ms, max 45.02 ms; press to first changed frame p50 50.79 ms, max 76.94 ms",
+      "fix": "Input waits for the frame on the watch: a press during a long frame is delivered after it ends. Keep onUpdate under frameMin minus framePresent, or spread the work over several frames."
+    }
+  ]
+}

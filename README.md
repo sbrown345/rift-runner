@@ -14,16 +14,17 @@ Fly down the canyon, collect crystals, miss the red spires. Three hits and you a
 
 | Input | Title | In a run |
 | --- | --- | --- |
-| START | start | hold to boost |
-| UP / DOWN | | steer left / right |
+| START | start | boost for a moment |
+| UP / DOWN | | one step left / right per press |
 | BACK | exit | pause, then quit |
-| Drag left or right on the screen | | steer more as you drag farther from the starting point |
+| Press the left or right half of the screen | start | one step that way, repeated while the finger stays down |
+| Speaker icon | sound on or off | |
 | Twist or tilt the wrist | | steer, if wrist steering is switched on |
-| Tap left or right third | | nudge |
-| Tap the middle | start | short boost |
 | Hold UP, the menu gesture | options | options, and the run pauses |
 
 Crystals in a row raise the score multiplier. Scraping a wall or missing a crystal resets it. Blue pads refill boost. The left arc is boost energy, the right arc is speed.
+
+The controls follow what monkeyjump measured on the fenix 9 Pro (firmware 7.22) in December 2026. A finger sliding over the screen costs the watch about 8 ms a drag event, enough to drop a scene this heavy below 10 fps, while a finger resting on a half costs nothing. So the screen steers by presses: two invisible `Selectable`s, one per half, are the only thing that hears a finger land. Every press does one thing, steer, wherever it lands. Holding a button is not a control, because a held DOWN opens the wearer's shortcut and a held UP the menu. Every launch starts silent. Tap the crossed-out speaker on the title or pause screen to turn sound on for that launch.
 
 ## Options and the benchmark
 
