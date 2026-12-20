@@ -4,9 +4,18 @@
 
 Rift Runner, a 3D canyon flyer for the Garmin fenix 9 Pro 51mm. Written in Monkey C against Connect IQ SDK 9.3.
 
-<img src="docs/title.png" width="240" alt="title screen"> <img src="docs/run.png" width="240" alt="banking through the canyon"> <img src="docs/boost.png" width="240" alt="boosting">
+<p align="center">
+  <img src="docs/title.png" width="32%" alt="Rift Runner title screen.">
+  <a href="docs/flight.mp4"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/run.png">
+    <img src="docs/flight.png" width="32%" alt="The ship banks between crystal pickups and red spires.">
+  </picture></a>
+  <img src="docs/boost.png" width="32%" alt="The ship accelerates through the canyon.">
+</p>
 
-These three images are rebuilt from the draw calls the app made in the simulator. See "Checking it" below. The text uses a stand-in font.
+**[Fly through the canyon (MP4)](docs/flight.mp4)** · Recorded in [monkeyjump](https://github.com/sbrown345/monkeyjump).
+
+The stills use the simulator’s draw calls and a stand-in font. See “Checking it” below.
 
 ## Playing
 
