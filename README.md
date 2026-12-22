@@ -70,7 +70,16 @@ CIQ_KEY=/path/to/developer_key.der ./build.sh        # bin/RiftRunner.prg
 CIQ_KEY=/path/to/developer_key.der ./build.sh run    # also push to a running simulator
 ```
 
-`build.sh` reads the SDK path from Garmin's `current-sdk.cfg`. To sideload, copy `bin/RiftRunner.prg` to `GARMIN/APPS` on the watch. On a Mac, where the watch only speaks MTP, `tools/mtp.py` does that through libmtp: it lists a folder, finds one by name, and gets, puts or deletes a file. It locates `libmtp.9.dylib` in the Nix store automatically (see the top of `tools/mtp.py`).
+`build.sh` reads the SDK path from Garmin's `current-sdk.cfg` on a Mac or Linux. Set `CIQ_SDK` to use another SDK. To sideload, copy `bin/RiftRunner.prg` to `GARMIN/APPS` on the watch. On a Mac, where the watch only speaks MTP, `tools/mtp.py` does that through libmtp: it lists a folder, finds one by name, and gets, puts or deletes a file. It locates `libmtp.9.dylib` in the Nix store automatically (see the top of `tools/mtp.py`).
+
+With [monkeyjump](https://github.com/sbrown345/monkeyjump), build, play and time it without a watch:
+
+```sh
+mj build .                 # bin/Rift.prg, the debug build
+mj build . --release       # bin/release/Rift.prg
+mj run bin/release/Rift.prg "wait 2s; press enter; wait 3s; shot out/run.png"
+mj perf-suite perf.json    # compare frame times with perf/
+```
 
 ## How it stays fast
 
