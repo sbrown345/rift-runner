@@ -6,7 +6,9 @@
 # The signing key comes from $CIQ_KEY (default: ./developer_key.der).
 set -euo pipefail
 cd "$(dirname "$0")"
-SDK="${CIQ_SDK:-$(cat "$HOME/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg")}"
+CONFIG="$HOME/Library/Application Support/Garmin/ConnectIQ"
+[ -d "$CONFIG" ] || CONFIG="$HOME/.Garmin/ConnectIQ"
+SDK="${CIQ_SDK:-$(cat "$CONFIG/current-sdk.cfg")}"
 SDK="${SDK%/}"
 KEY="${CIQ_KEY:-developer_key.der}"
 DEVICE=fenix9pro51mm
