@@ -3,246 +3,246 @@
   "by": "fn",
   "device": "fenix9pro51mm",
   "costsFrom": "fenix9pro51mm",
-  "timingsFrom": "fenix9pro51mm, firmware 7.22 (Connect IQ 6.0.3), measured 2026-12-16",
+  "timingsFrom": "fenix9pro51mm, firmware 8.26 (Connect IQ 6.0.4), measured 2026-12-21",
   "frames": 18,
-  "watchMs": 3157.2199702690186,
-  "frameP95Ms": 56.42,
+  "watchMs": 3160.037925905156,
+  "frameP95Ms": 54.87,
   "totals": {
-    "bytecodeMs": 30.60270555555564,
-    "nativeMs": 14.563381303797161,
-    "totalMs": 45.16608685935277
+    "bytecodeMs": 32.19708722222216,
+    "nativeMs": 13.187077159882007,
+    "totalMs": 45.38416438210415
   },
   "rows": [
     {
       "key": "(no bytecode caller)",
-      "bytecodeMs": 0.001688888888888898,
+      "bytecodeMs": 0.0011822222222222258,
       "nativeMs": 0,
-      "totalMs": 0.001688888888888898
+      "totalMs": 0.0011822222222222258
     },
     {
       "key": "RiftDelegate.onDrag",
-      "bytecodeMs": 1.7030411111111046,
-      "nativeMs": 0.27838000000000046,
-      "totalMs": 1.981421111111105
+      "bytecodeMs": 1.7754955555555487,
+      "nativeMs": 0.2858199999999993,
+      "totalMs": 2.061315555555548
     },
     {
       "key": "RiftDelegate.onSelectable",
-      "bytecodeMs": 0.022451111111111102,
-      "nativeMs": 0.005986666666666668,
-      "totalMs": 0.02843777777777777
+      "bytecodeMs": 0.023281111111111114,
+      "nativeMs": 0.006146666666666667,
+      "totalMs": 0.029427777777777782
     },
     {
       "key": "RiftView.buzz",
-      "bytecodeMs": 0.06942222222222225,
-      "nativeMs": 1.2277099999999999,
-      "totalMs": 1.2971322222222221
+      "bytecodeMs": 0.061,
+      "nativeMs": 1.00461,
+      "totalMs": 1.06561
     },
     {
       "key": "RiftView.crossRow",
-      "bytecodeMs": 0.04015000000000013,
+      "bytecodeMs": 0.02878777777777777,
       "nativeMs": 0,
-      "totalMs": 0.04015000000000013
+      "totalMs": 0.02878777777777777
     },
     {
       "key": "RiftView.drawObj",
-      "bytecodeMs": 1.4750261111111374,
-      "nativeMs": 0.7949299999999995,
-      "totalMs": 2.2699561111111364
+      "bytecodeMs": 1.7474388888888737,
+      "nativeMs": 0.7126061111111112,
+      "totalMs": 2.460044999999985
     },
     {
       "key": "RiftView.drawParts",
-      "bytecodeMs": 0.4099305555555554,
-      "nativeMs": 0.30834333333333325,
-      "totalMs": 0.7182738888888887
+      "bytecodeMs": 0.3947266666666669,
+      "nativeMs": 0.22046666666666653,
+      "totalMs": 0.6151933333333334
     },
     {
       "key": "RiftView.drawShip",
-      "bytecodeMs": 0.41447666666666744,
-      "nativeMs": 0.20168992622401077,
-      "totalMs": 0.6161665928906782
+      "bytecodeMs": 0.4445499999999999,
+      "nativeMs": 0.23263879275653926,
+      "totalMs": 0.6771887927565391
     },
     {
       "key": "RiftView.drawSpeaker",
-      "bytecodeMs": 0.026249999999999992,
+      "bytecodeMs": 0.026430000000000006,
       "nativeMs": 0,
-      "totalMs": 0.026249999999999992
+      "totalMs": 0.026430000000000006
     },
     {
       "key": "RiftView.finger",
-      "bytecodeMs": 0.8472444444444418,
+      "bytecodeMs": 0.8751011111111081,
       "nativeMs": 0,
-      "totalMs": 0.8472444444444418
+      "totalMs": 0.8751011111111081
     },
     {
       "key": "RiftView.genRow",
-      "bytecodeMs": 0.72237888888889,
+      "bytecodeMs": 0.7743211111111097,
       "nativeMs": 0,
-      "totalMs": 0.72237888888889
+      "totalMs": 0.7743211111111097
     },
     {
       "key": "RiftView.govern",
-      "bytecodeMs": 0.14493499999999956,
+      "bytecodeMs": 0.15188166666666691,
       "nativeMs": 0,
-      "totalMs": 0.14493499999999956
+      "totalMs": 0.15188166666666691
     },
     {
       "key": "RiftView.halfFill",
-      "bytecodeMs": 4.252274444444462,
-      "nativeMs": 6.745316666666651,
-      "totalMs": 10.997591111111111
+      "bytecodeMs": 4.5511972222222115,
+      "nativeMs": 6.009684444444423,
+      "totalMs": 10.560881666666633
     },
     {
       "key": "RiftView.halfProject",
-      "bytecodeMs": 6.73914388888894,
+      "bytecodeMs": 7.232139999999973,
       "nativeMs": 0,
-      "totalMs": 6.73914388888894
+      "totalMs": 7.232139999999973
     },
     {
       "key": "RiftView.hookDc",
-      "bytecodeMs": 0.012240000000000003,
+      "bytecodeMs": 0.011620000000000002,
       "nativeMs": 0,
-      "totalMs": 0.012240000000000003
+      "totalMs": 0.011620000000000002
     },
     {
       "key": "RiftView.hud",
-      "bytecodeMs": 0.9637199999999947,
-      "nativeMs": 1.3262591305493552,
-      "totalMs": 2.2899791305493498
+      "bytecodeMs": 1.0168800000000038,
+      "nativeMs": 1.3230233175223212,
+      "totalMs": 2.339903317522325
     },
     {
       "key": "RiftView.lift",
-      "bytecodeMs": 0.0028366666666666666,
+      "bytecodeMs": 0.0028499999999999997,
       "nativeMs": 0,
-      "totalMs": 0.0028366666666666666
+      "totalMs": 0.0028499999999999997
     },
     {
       "key": "RiftView.lightRow",
-      "bytecodeMs": 0.41111166666666793,
+      "bytecodeMs": 0.43838277777777623,
       "nativeMs": 0,
-      "totalMs": 0.41111166666666793
+      "totalMs": 0.43838277777777623
     },
     {
       "key": "RiftView.music",
-      "bytecodeMs": 0.10134000000000001,
+      "bytecodeMs": 0.10593999999999998,
       "nativeMs": 0,
-      "totalMs": 0.10134000000000001
+      "totalMs": 0.10593999999999998
     },
     {
       "key": "RiftView.onUpdate",
-      "bytecodeMs": 0.489648888888888,
-      "nativeMs": 0.028189999999999996,
-      "totalMs": 0.517838888888888
+      "bytecodeMs": 0.5191666666666677,
+      "nativeMs": 0.026350000000000005,
+      "totalMs": 0.5455166666666676
     },
     {
       "key": "RiftView.placeObj",
-      "bytecodeMs": 0.10456000000000017,
+      "bytecodeMs": 0.12942222222222205,
       "nativeMs": 0,
-      "totalMs": 0.10456000000000017
+      "totalMs": 0.12942222222222205
     },
     {
       "key": "RiftView.render",
-      "bytecodeMs": 0.18098111111111112,
-      "nativeMs": 0.00898,
-      "totalMs": 0.1899611111111111
+      "bytecodeMs": 0.19078500000000004,
+      "nativeMs": 0.00922,
+      "totalMs": 0.20000500000000004
     },
     {
       "key": "RiftView.renderFull",
-      "bytecodeMs": 3.7284066666666726,
-      "nativeMs": 3.4870205803571452,
-      "totalMs": 7.215427247023817
+      "bytecodeMs": 3.9749099999999475,
+      "nativeMs": 3.2224111607142842,
+      "totalMs": 7.197321160714232
     },
     {
       "key": "RiftView.rnd",
-      "bytecodeMs": 0.22914000000000012,
+      "bytecodeMs": 0.1525805555555557,
       "nativeMs": 0,
-      "totalMs": 0.22914000000000012
+      "totalMs": 0.1525805555555557
     },
     {
       "key": "RiftView.setMult",
-      "bytecodeMs": 0.06822666666666666,
+      "bytecodeMs": 0.06520222222222223,
       "nativeMs": 0,
-      "totalMs": 0.06822666666666666
+      "totalMs": 0.06520222222222223
     },
     {
       "key": "RiftView.sfx",
-      "bytecodeMs": 0.015161666666666662,
+      "bytecodeMs": 0.012435000000000002,
       "nativeMs": 0,
-      "totalMs": 0.015161666666666662
+      "totalMs": 0.012435000000000002
     },
     {
       "key": "RiftView.sideOf",
-      "bytecodeMs": 0.4332166666666655,
+      "bytecodeMs": 0.4383133333333327,
       "nativeMs": 0,
-      "totalMs": 0.4332166666666655
+      "totalMs": 0.4383133333333327
     },
     {
       "key": "RiftView.soundIsOn",
-      "bytecodeMs": 0.015161666666666662,
+      "bytecodeMs": 0.012435000000000002,
       "nativeMs": 0,
-      "totalMs": 0.015161666666666662
+      "totalMs": 0.012435000000000002
     },
     {
       "key": "RiftView.spawn",
-      "bytecodeMs": 0.29349666666666624,
+      "bytecodeMs": 0.22255999999999973,
       "nativeMs": 0,
-      "totalMs": 0.29349666666666624
+      "totalMs": 0.22255999999999973
     },
     {
       "key": "RiftView.speakerAt",
-      "bytecodeMs": 0.040260000000000004,
+      "bytecodeMs": 0.041240000000000006,
       "nativeMs": 0,
-      "totalMs": 0.040260000000000004
+      "totalMs": 0.041240000000000006
     },
     {
       "key": "RiftView.step",
-      "bytecodeMs": 6.170093333333325,
+      "bytecodeMs": 6.306420555555598,
       "nativeMs": 0,
-      "totalMs": 6.170093333333325
+      "totalMs": 6.306420555555598
     },
     {
       "key": "RiftView.stepSide",
-      "bytecodeMs": 0.039605555555555554,
+      "bytecodeMs": 0.040916666666666664,
       "nativeMs": 0,
-      "totalMs": 0.039605555555555554
+      "totalMs": 0.040916666666666664
     },
     {
       "key": "RiftView.syncZones",
-      "bytecodeMs": 0.054990000000000004,
+      "bytecodeMs": 0.05683,
       "nativeMs": 0,
-      "totalMs": 0.054990000000000004
+      "totalMs": 0.05683
     },
     {
       "key": "RiftView.tick0",
-      "bytecodeMs": 0.15323500000000004,
-      "nativeMs": 0.050191666666666614,
-      "totalMs": 0.20342666666666664
+      "bytecodeMs": 0.14751666666666677,
+      "nativeMs": 0.04387222222222221,
+      "totalMs": 0.191388888888889
     },
     {
       "key": "RiftView.tick1",
-      "bytecodeMs": 0.11343000000000003,
-      "nativeMs": 0.050191666666666614,
-      "totalMs": 0.16362166666666664
+      "bytecodeMs": 0.10850277777777781,
+      "nativeMs": 0.04387222222222221,
+      "totalMs": 0.15237500000000004
     },
     {
       "key": "RiftView.tick2",
-      "bytecodeMs": 0.11343000000000003,
-      "nativeMs": 0.050191666666666614,
-      "totalMs": 0.16362166666666664
+      "bytecodeMs": 0.11464444444444452,
+      "nativeMs": 0.04635555555555554,
+      "totalMs": 0.16100000000000006
     }
   ],
   "findings": [
     {
       "kind": "droppedTicks",
-      "count": 6,
+      "count": 9,
       "where": "source/RiftView.mc:831 tick0",
-      "detail": "6 ticks dropped over 6 late firings",
+      "detail": "9 ticks dropped over 9 late firings",
       "fix": "Repeating timer ticks don't queue on the watch: a tick due during a long frame is dropped. Keep frames shorter than the timer's period, or count elapsed time with System.getTimer() instead of ticks."
     },
     {
       "kind": "droppedTicks",
-      "count": 6,
+      "count": 9,
       "where": "source/RiftView.mc:858 tick1",
-      "detail": "6 ticks dropped over 6 late firings",
+      "detail": "9 ticks dropped over 9 late firings",
       "fix": "Repeating timer ticks don't queue on the watch: a tick due during a long frame is dropped. Keep frames shorter than the timer's period, or count elapsed time with System.getTimer() instead of ticks."
     },
     {
@@ -255,14 +255,14 @@
     {
       "kind": "inputLatency",
       "count": 162,
-      "where": "drag 1 at 8969.18 ms",
+      "where": "drag 1 at 7186 ms",
       "stats": {
-        "deliveredP50Ms": 25.81,
-        "deliveredMaxMs": 55.32,
-        "shownP50Ms": 61.82,
-        "shownMaxMs": 79.15
+        "deliveredP50Ms": 25.56,
+        "deliveredMaxMs": 54.82,
+        "shownP50Ms": 61.6,
+        "shownMaxMs": 86.21
       },
-      "detail": "162 of 280 inputs waited longer than one frame floor: press to delivery p50 25.81 ms, max 55.32 ms; press to first changed frame p50 61.82 ms, max 79.15 ms",
+      "detail": "162 of 280 inputs waited longer than one frame floor: press to delivery p50 25.56 ms, max 54.82 ms; press to first changed frame p50 61.6 ms, max 86.21 ms",
       "fix": "Input waits for the frame on the watch: a press during a long frame is delivered after it ends. Keep onUpdate under frameMin minus framePresent, or spread the work over several frames."
     }
   ]

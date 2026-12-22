@@ -1,5 +1,5 @@
 {
-  "prg": "bin/release/RiftRunner.prg",
+  "prg": "bin/release/Rift.prg",
   "baselines": "perf",
   "scenarios": [
     {

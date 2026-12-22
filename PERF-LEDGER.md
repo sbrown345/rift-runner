@@ -1,6 +1,6 @@
 # Rift Runner Performance Ledger
 
-Target: **24 fps p95** (`frame p95 <= 41.6 ms`) on `fenix9pro51mm` (firmware 7.22, Connect IQ 6.0.3, release build `bin/release/RiftRunner.prg`).
+Target: **24 fps p95** (`frame p95 <= 41.6 ms`) on `fenix9pro51mm` (firmware 7.22, Connect IQ 6.0.3, release build, now `bin/release/Rift.prg`).
 
 Measured with `mj perf` / `mj prof` (timings from `fenix9pro51mm`, firmware 7.22, measured 2026-12-16).
 
