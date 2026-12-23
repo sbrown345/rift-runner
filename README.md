@@ -15,7 +15,7 @@ Rift Runner, a 3D canyon flyer for the Garmin fenix 9 Pro 51mm. Written in Monke
 
 **[Fly through the canyon (MP4)](docs/flight.mp4)** · Recorded in [monkeyjump](https://github.com/sbrown345/monkeyjump).
 
-The stills use the simulator’s draw calls and a stand-in font. See “Checking it” below.
+The title is a picture from monkeyjump. The other stills use the simulator’s draw calls and a stand-in font. See “Checking it” below.
 
 ## Playing
 
@@ -91,7 +91,7 @@ Monkey C is a bytecode VM, so the renderer is built around doing as little in by
 - Columns that cannot reach the round screen at a given depth are skipped, for vertices and quads.
 - Strips from the 8th on use quads two cells wide and project every other vertex. The generator snaps the floor edges to even columns so the two resolutions meet without special cases.
 - The half-resolution mesh, on by default, goes further: every strip is two rows deep and every cell two columns wide, which is about a third of the polygons and vertices. Strips hang on even world rows so nothing swims as the camera advances, and the strip the camera stands in is cut at the near plane by interpolating between the rows behind and ahead. The generator lights these double strips when their far row is built.
-- The half mesh skips wall quads that face away. The far side of a ridge is always covered by a nearer face, so drawing it buys nothing. The test is the sign of the cross product of the quad's screen diagonals, and neighbouring quads share the corners they have in common. In the simulator traces this removes about a fifth of the terrain polygons and changes at most a few hundred pixels, mostly places where the old order let a hidden face overwrite a visible one. In bytecode the test costs roughly a tenth of a polygon, so it pays only because so many quads fail it. The full mesh does not cull: its renderer has no stack room left for the extra locals.
+- "Back-face cull" in the options, off by default, makes the half mesh skip wall quads that face away. The far side of a ridge is always covered by a nearer face, so drawing it buys nothing. The test is the sign of the cross product of the quad's screen diagonals. It removes about a fifth of the terrain polygons in the simulator traces, but now that polygons are antialiased the test costs more bytecode time than the skipped polygons save (row 2 of [PERF-LEDGER.md](PERF-LEDGER.md)). The full mesh does not cull: its renderer has no stack room left for the extra locals.
 - "Flat walls", off by default, draws each wall of a half-mesh strip as one polygon in one colour, which halves the terrain polygons again. Those polygons are concave and can cross themselves, and whether the watch fills them correctly is not checked yet.
 - Terrain heights, slope lighting and objects are computed once per row as it enters the far edge, and kept in a 32-row ring. Only the mesh in use is lit, since lighting is most of what a new row costs. Switching meshes relights the rows on screen over three frames. A frame only looks colours up, through a fog palette indexed by distance.
 - Curves are a per-row shear, the old racing-game trick, so every row stays at one depth and needs one divide.
