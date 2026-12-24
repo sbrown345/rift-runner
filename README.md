@@ -15,7 +15,7 @@ Rift Runner, a 3D canyon flyer for the Garmin fenix 9 Pro 51mm. Written in Monke
 
 **[Fly through the canyon (MP4)](docs/flight.mp4)** · Recorded in [monkeyjump](https://github.com/sbrown345/monkeyjump).
 
-The stills are pictures from monkeyjump. The film shows an older build, before the game had its own lettering and changing light.
+The film cuts between four parts of one run: dusk, night, dawn and day.
 
 ## Playing
 
