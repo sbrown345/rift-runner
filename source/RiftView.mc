@@ -1986,6 +1986,7 @@ class RiftView extends WatchUi.View {
                 mScore = sc;
                 if (mDigs == null || mNoBmp) { mScoreStr = sc.toString(); }
             }
+            if (mState == ST_DEAD) { saveScore(); }
         }
 
         // particles (Q4 fixed-point integers)
@@ -2061,12 +2062,15 @@ class RiftView extends WatchUi.View {
 
     function die() {
         mState = ST_DEAD;
-        mScoreStr = mScore.toString();
         mDeadT = 0.0;
         mShake = 0.7;
         spawn(mShipSX, mShipSY, 28, 420);
         buzz(100, 420);
         sfx(4, 3);
+    }
+
+    function saveScore() {
+        mScoreStr = mScore.toString();
         if (mScore > mBest) {
             mBest = mScore;
             mNewBest = true;
@@ -3589,7 +3593,9 @@ class RiftView extends WatchUi.View {
                     dc.fillCircle(cx + (i - 1) * 26, h - 36, 8);
                 }
             }
-            if (mDigs != null && !mNoBmp) {
+            if (st == ST_DEAD && mDeadT > 1.2) {
+                // the result below shows the score
+            } else if (mDigs != null && !mNoBmp) {
                 var n = mScore;
                 var digs = mDigs, dws = mDigW, ds = mSx;
                 var cnt = 0, tw = 0;

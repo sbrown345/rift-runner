@@ -229,6 +229,7 @@ class TraceScript {
             view.mShield = 1;
             view.mInvuln = 0.0;
             view.die();
+            view.saveScore();
         }
         if (f == 76 && EXP > 0) {
             for (var i = 1; i <= 4000; i++) {
