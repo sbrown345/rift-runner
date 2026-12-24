@@ -27,6 +27,7 @@ const ST_RES = 4;       // benchmark results on screen
 const STEP_MS = 180;        // one press steers at full lock this long
 const STEP_REPEAT_MS = 300; // a finger held on one half steps again this often
 const BOOST_TAP_MS = 900;
+const LIGHT_ROWS = 24;  // rows flown to each step of the light, more than the rows in view
 
 (:debug)
 const DIAGNOSTICS = true;
@@ -87,15 +88,25 @@ class RiftView extends WatchUi.View {
     var rowDz;
     var rowL;
     var rowR;
-    var pal;            // [(fog*4 + mat)*8 + shade]
-    var opal;           // [fog*8 + idx]
+    // Colours of the land by step of the light, from tools/mklight.ts. Two
+    // steps are ever in view at once: rlt says which of the two a row has.
+    var pals = new [2];     // [(fog*4 + mat)*8 + shade]
+    var opals = new [2];    // [fog*8 + idx]
+    var scenes = new [2];   // sky bands 0..5, sky top, mountains, haze, stars (0 none), sun height, canyon half width, wall height
+    var rlt;
+    var mLightIds;
+    var mLight = -1;
+    var mLightAt = 0;       // the slot new rows take
+    var mLightRow = 0;      // the row the run's light counts from
+    var mSkyAt = 0;         // the slot the sky shows
+    var mSkyLeft = -1;      // frames left of moving the sun, then the sky's 10 colours, one a frame
+    var mSunV = 34;
     var shipPal;
     var skyCol;
     var skyV;
     var mtnH;
     var starU;
     var starV;
-    var baseCol;
     var mLoad = 0;
     var mArm = false;
     var mMaxPace = 3;
@@ -410,7 +421,7 @@ class RiftView extends WatchUi.View {
             }
             mWall = new [9];
             for (k = 1; k < 9; k++) { mWall[k] = new [k * 2 + 2]; }
-            buildBase();
+            for (k = 0; k < 8; k++) { shipPal[k] = mix(0x2A3048, 0xFFFFFF, k * 36); }
             buildShip();
             buildSound();
         } else if (i < 12) {
@@ -420,7 +431,6 @@ class RiftView extends WatchUi.View {
                 loadAudioPart(1);
                 if (!mTxOff) { buildSunSprite(); }
             }
-            if (i < 11) { buildPalettes((i - 3) * 4, (i - 2) * 4); }
             if (!mTxOff && i >= 5 && i <= 10) {
                 var sb = (i - 5) * 2;
                 buildShipSprite(sb);
@@ -474,11 +484,12 @@ class RiftView extends WatchUi.View {
         starU = [-760, -610, -505, -390, -300, -180, -95, 20, 130, 215, 330, 440, 560, 690];
         starV = [300, 190, 380, 250, 150, 330, 210, 400, 170, 290, 360, 230, 310, 180];
         skyV = [0, 10, 26, 50, 86, 140, 220];
-        skyCol = [0xFFB36B, 0xFF7A59, 0xE0507A, 0xA03A8C, 0x5E2A84, 0x2E1760];
-        pal = new [32 * 32];
-        opal = new [32 * 8];
+        skyCol = new [10];
+        rlt = zeros(32);
+        mLightIds = [Rez.JsonData.light0, Rez.JsonData.light1, Rez.JsonData.light2, Rez.JsonData.light3,
+                     Rez.JsonData.light4, Rez.JsonData.light5, Rez.JsonData.light6, Rez.JsonData.light7,
+                     Rez.JsonData.light8, Rez.JsonData.light9, Rez.JsonData.light10, Rez.JsonData.light11];
         shipPal = new [8];
-        baseCol = new [32];
     }
 
     function zeros(n) {
@@ -495,38 +506,26 @@ class RiftView extends WatchUi.View {
         return (r << 16) | (g << 8) | bl;
     }
 
-    function buildBase() {
-        // dark, mid, light per material: floor A, floor B, rock, high caps
-        var ramps = [0x0C1030, 0x1A2456, 0x2C3E80,
-                     0x141A46, 0x26347A, 0x3E56A8,
-                     0x0A0E26, 0x1F4E7A, 0x5CD4DE,
-                     0x3A2A6A, 0x8C74C0, 0xF4DCFF];
-        for (var m = 0; m < 4; m++) {
-            for (var s = 0; s < 8; s++) {
-                baseCol[m * 8 + s] = (s < 4) ? mix(ramps[m * 3], ramps[m * 3 + 1], s * 64)
-                                             : mix(ramps[m * 3 + 1], ramps[m * 3 + 2], (s - 4) * 85);
-            }
-        }
-        for (var i = 0; i < 8; i++) {
-            shipPal[i] = mix(0x2A3048, 0xFFFFFF, i * 36);
-        }
+    //! New rows take step n of the light from here on.
+    function setLight(n) {
+        mLight = n;
+        mLightAt ^= 1;
+        var a = Application.loadResource(mLightIds[n]);
+        pals[mLightAt] = a[0];
+        opals[mLightAt] = a[1];
+        scenes[mLightAt] = a[2];
     }
 
-    function buildPalettes(f0, f1) {
-        var fog = 0xB8507C;
-        var objc = [0xE8305A, 0xFF8A70, 0x7A1038, 0xECFFF6, 0x5CFFB0, 0x18B078, 0x1090B0, 0xB8F8FF];
-        for (var f = f0; f < f1; f++) {
-            // Fog thickens faster than distance; level 31 is exactly the haze
-            // colour so the far edge of the mesh never shows.
-            var amt = (f * f * 256) / 961;
-            var oamt = (f * f * f * 256) / 29791;
-            for (var i = 0; i < 32; i++) {
-                pal[f * 32 + i] = mix(baseCol[i], fog, amt);
-            }
-            for (var o = 0; o < 8; o++) {
-                opal[f * 8 + o] = mix(objc[o], fog, oamt);
-            }
-        }
+    //! Back to dusk at once, sky and land.
+    function resetLight() {
+        mLightRow = mCamRow;
+        if (mLight != 0) { setLight(0); }
+        for (var i = 0; i < 32; i++) { rlt[i] = mLightAt; }
+        var sc = scenes[mLightAt];
+        for (var i = 0; i < 10; i++) { skyCol[i] = sc[i]; }
+        mSkyAt = mLightAt;
+        mSkyLeft = -1;
+        mSunV = sc[10];
     }
 
     function buildShip() {
@@ -918,6 +917,7 @@ class RiftView extends WatchUi.View {
     }
 
     function resetRun() {
+        resetLight();
         mDist = 0.0; mBonus = 0; mScore = 0; mScoreStr = "0";
         mShield = 3; mEnergy = 0.5; mChain = 0; mMult = 1; mMultStr = ""; mDiff = 0.0;
         mInvuln = 0.0; mFlash = 0.0; mShake = 0.0; mScrape = false; mDeadT = 0.0;
@@ -932,10 +932,15 @@ class RiftView extends WatchUi.View {
         var s = sinT, h = hts;
         var ri = r & 31;
         var hb = ri * 17;
+        if (mState == ST_TITLE || mPerf >= 0) { mLightRow = r; }
+        var light = ((r - mLightRow) / LIGHT_ROWS) % 12;
+        if (light != mLight) { setLight(light); }
+        rlt[ri] = mLightAt;
+        var sc = scenes[mLightAt];
         var fl = ((s[(r * 7) & 255] * 50) >> 10) + ((s[(r * 17 + 40) & 255] * 22) >> 10);
         var cx = ((s[(r * 4 + 90) & 255] * 70) >> 10) + ((s[(r * 9) & 255] * 40) >> 10);
-        var hw = 190 + ((s[(r * 5 + 17) & 255] * 50) >> 10);
-        var wk = 800 + ((s[(r * 12 + 128) & 255] * 320) >> 10);
+        var hw = sc[11] + ((s[(r * 5 + 17) & 255] * 50) >> 10);
+        var wk = sc[12] + ((s[(r * 12 + 128) & 255] * 320) >> 10);
         var fl8 = fl * 8;
         // Floor edges snap to even columns so the far, half-resolution strips
         // line up with them exactly.
@@ -1932,6 +1937,15 @@ class RiftView extends WatchUi.View {
             var tg = timingRows ? System.getTimer() : 0;
             while (mGenTop < mCamRow + 22) { mGenTop++; genRow(mGenTop); }
             if (timingRows) { mPf[10] += System.getTimer() - tg; }
+            // the sky follows the farthest land in view
+            var lt = rlt[(mCamRow + mM) & 31];
+            if (lt != mSkyAt) { mSkyAt = lt; mSkyLeft = 40; }
+        }
+        if (mSkyLeft >= 0) {
+            var sc = scenes[mSkyAt];
+            if (mSkyLeft < 10) { skyCol[mSkyLeft] = sc[mSkyLeft]; }
+            if (mSunV < sc[10]) { mSunV++; } else if (mSunV > sc[10]) { mSunV--; }
+            mSkyLeft--;
         }
 
         // Everything the ship crossed this frame.
@@ -2427,7 +2441,7 @@ class RiftView extends WatchUi.View {
             if (timing) { mT3 = System.getTimer(); }
             if ((mOpt & OPT_SHIP) != 0) {
                 if (mState != ST_DEAD) { drawShip(dc); }
-                if (near != 0) { drawObj(dc, near & 31, near >> 5, 0); }
+                if (near != 0) { drawObj(dc, near & 31, near >> 5, 0, opals[rlt[mCamRow & 31]]); }
                 drawParts(dc);
             }
         }
@@ -2461,7 +2475,7 @@ class RiftView extends WatchUi.View {
         var sky = (opt & OPT_SKY) != 0;
 
         // ---- sky: bands rotated with the horizon, then sun, stars, range
-        dc.setColor(0, sky ? 0x120A34 : 0x4A2A6E);
+        dc.setColor(0, sky ? skyCol[6] : 0x4A2A6E);
         dc.clear();
         dc.setAntiAlias(true);
         var q = mQd;
@@ -2483,22 +2497,24 @@ class RiftView extends WatchUi.View {
         }
 
         var hp = mHeading.toNumber();
-        dc.setColor(0xFFF4E0, 0);
+        dc.setColor(sc[9], 0);
         var su = starU, sw = starV;
-        for (i = sky ? 0 : 14; i < 14; i++) {
+        for (i = (sky && sc[9] != 0) ? 0 : 14; i < 14; i++) {
             a = su[i] - (hp >> 1);
             if (a < -800) { a += 1600; }
             if (a > -300 && a < 300) {
                 b = sw[i];
-                dc.fillRectangle(PX + ((a * cr - b * sr) >> 10), PY - ((a * sr + b * cr) >> 10), 3, 3);
+                y = PY - ((a * sr + b * cr) >> 10);
+                if (y > -3) { dc.fillRectangle(PX + ((a * cr - b * sr) >> 10), y, 3, 3); }
             }
         }
 
         a = 60 - hp;
         if (a < -800) { a += 1600; }
-        if (sky && a > -420 && a < 420) {
-            x = PX + ((a * cr - 34 * sr) >> 10);
-            y = PY - ((a * sr + 34 * cr) >> 10);
+        b = mSunV;
+        if (sky && b > -65 && a > -420 && a < 420) {
+            x = PX + ((a * cr - b * sr) >> 10);
+            y = PY - ((a * sr + b * cr) >> 10);
             if (mSunBmp != null && !mNoBmp) {
                 dc.drawBitmap(x - 65, y - 65, mSunBmp);
             } else {
@@ -2532,7 +2548,7 @@ class RiftView extends WatchUi.View {
         pt[0] = PX + ((a * cr + 4 * sr) >> 10);
         pt[1] = PY - ((a * sr - 4 * cr) >> 10);
         if (sky) {
-            dc.setColor(0x6E2C7C, 0);
+            dc.setColor(sc[7], 0);
             dc.fillPolygon(mt);
         }
 
@@ -2544,7 +2560,7 @@ class RiftView extends WatchUi.View {
         q1[0] = PX + lx; q1[1] = PY - ly;
         q2[0] = nx + lx; q2[1] = ny - ly;
         q3[0] = nx - lx; q3[1] = ny + ly;
-        dc.setColor(0xB8507C, 0);
+        dc.setColor(sc[8], 0);
         dc.fillPolygon(q);
 
         if (mPerf >= 0 || (DIAGNOSTICS && mShowStats)) { mT1 = System.getTimer(); }
@@ -2655,7 +2671,7 @@ class RiftView extends WatchUi.View {
         if (mStop == 2) { return false; }
 
         // ---- fill back to front
-        var Q = quads, Q2 = quads2, cl = cols, cl2 = cols2, pl = pal;
+        var Q = quads, Q2 = quads2, cl = cols, cl2 = cols2, pl;
         var fcc = rfc, obs = robj;
         var fq = mFq;
         mFogEnd += (M * 512 - mFogEnd) >> 3;
@@ -2663,7 +2679,7 @@ class RiftView extends WatchUi.View {
         var fmul = (31 << 16) / (mFogEnd - fog0);
         var last = 1, col, f, fb, ie, qd, ob;
         var nd = 0, d0 = 0, d1 = 0, df0 = 0, df1 = 0;
-        var lt = (opt & OPT_LIGHTS) != 0, opl = opal;
+        var lt = (opt & OPT_LIGHTS) != 0, opl;
         var tri = mTri;
         var t0 = tri[0], t1 = tri[1], t2 = tri[2];
         for (k = M - 1; k >= 0; k--) {
@@ -2671,6 +2687,8 @@ class RiftView extends WatchUi.View {
             if (f < 0) { f = 0; } else if (f > 31) { f = 31; }
             fb = f << 5;
             ri = (camRow + k) & 31;
+            pl = pals[rlt[ri]];
+            opl = opals[rlt[ri]];
             a = fa[ri];
             b = fbb[ri];
             // walls, outside in, so nearer faces land on top
@@ -2741,7 +2759,7 @@ class RiftView extends WatchUi.View {
                 ob = obs[ri];
                 if (ob != 0) {
                     if (rD[k] >= 600 || (ob & 3) == 3) {
-                        drawObj(dc, k, ob, f);
+                        drawObj(dc, k, ob, f, opl);
                         last = 1;
                     } else if (rD[k] > 150) {
                         // nearer than the ship: draw after it
@@ -2756,8 +2774,8 @@ class RiftView extends WatchUi.View {
         if (mStop == 3) { return false; }
         if (!so) { return false; }
         if (mState != ST_DEAD) { drawShip(dc); }
-        if (nd > 1) { drawObj(dc, d1, df1, 0); }
-        if (nd > 0) { drawObj(dc, d0, df0, 0); }
+        if (nd > 1) { drawObj(dc, d1, df1, 0, opl); }
+        if (nd > 0) { drawObj(dc, d0, df0, 0, opl); }
         drawParts(dc);
         return false;
     }
@@ -2932,7 +2950,7 @@ class RiftView extends WatchUi.View {
         var P = pts, rP = rowP, rD = rowDz, rL = rowL, rR = rowR;
         var fa = rfa2, fbb = rfb2;
         var i, j, k, a, b, x, y, pt, p, ri, x0, y0, cL, cR;
-        var Q, Q2 = quads2, Q4 = quads4, cl = cols4, pl = pal;
+        var Q, Q2 = quads2, Q4 = quads4, cl = cols4, pl, ps = pals, os = opals, rl = rlt;
         var flat = (opt & OPT_FLAT) != 0, wp = mWall, wq, n;
         // Back-face cull. A wall quad whose corners run the wrong way round on
         // screen faces away, and a nearer face of the same ridge covers it.
@@ -2949,7 +2967,7 @@ class RiftView extends WatchUi.View {
         var fog0 = (mFogEnd * 3) / 10;
         var fmul = (31 << 16) / (mFogEnd - fog0);
         var last = 1, col, f, fb, ie, qd, ob, kn, near = 0;
-        var so = (opt & OPT_SHIP) != 0, lt = (opt & OPT_LIGHTS) != 0, opl = opal;
+        var so = (opt & OPT_SHIP) != 0, lt = (opt & OPT_LIGHTS) != 0, opl;
         var tri = mTri;
         var t0 = tri[0], t1 = tri[1], t2 = tri[2];
         k = M - 2;
@@ -2962,6 +2980,7 @@ class RiftView extends WatchUi.View {
             if (f < 0) { f = 0; } else if (f > 31) { f = 31; }
             fb = f << 5;
             ri = (camRow + k) & 31;
+            pl = ps[rl[ri]];
             a = fa[ri];
             b = fbb[ri];
             cL = rL[kn]; cR = rR[kn];
@@ -3074,6 +3093,7 @@ class RiftView extends WatchUi.View {
                 y0 = (p * 30) >> 12;
                 x = (y0 * sr) >> 10;
                 y = (y0 * cr) >> 10;
+                opl = os[rl[ri]];
                 col = opl[(f << 3) + (((ri & 2) != 0) ? 7 : 1)];
                 if (col != last) { dc.setColor(col, 0); last = col; }
                 pt = P[j + a];
@@ -3091,7 +3111,7 @@ class RiftView extends WatchUi.View {
                     ob = obs[(camRow + i) & 31];
                     if (ob != 0) {
                         if (rD[i] >= 600 || (ob & 3) == 3) {
-                            drawObj(dc, i, ob, f);
+                            drawObj(dc, i, ob, f, os[rl[ri]]);
                             last = 1;
                         } else if (rD[i] > 150) {
                             // nearer than the ship: draw after it
@@ -3105,8 +3125,8 @@ class RiftView extends WatchUi.View {
         return near;
     }
 
-    //! Spire, crystal or boost pad standing on row line k.
-    function drawObj(dc, k, ob, f) {
+    //! Spire, crystal or boost pad standing on row line k, in object colours op.
+    function drawObj(dc, k, ob, f, op) {
         var t = ob & 3;
         var cr = fCr, sr = fSr, PX = fPX, PY = fPY, FPQ = mFPQ;
         var ri = (mCamRow + k) & 31;
@@ -3114,7 +3134,6 @@ class RiftView extends WatchUi.View {
         var yb = rfl[ri] - fCamY;
         var dz = rowDz[k];
         var fb = f * 8;
-        var op = opal;
         var tri = mTri;
         var t0 = tri[0], t1 = tri[1], t2 = tri[2];
         var p, a, b;
@@ -3239,7 +3258,7 @@ class RiftView extends WatchUi.View {
 
     function buildSunSprite() {
         try {
-            var bmp = Graphics.createBufferedBitmap({:width => 130, :height => 112}).get();
+            var bmp = Graphics.createBufferedBitmap({:width => 130, :height => 130}).get();
             var bd = bmp.getDc();
             bd.setColor(0, Graphics.COLOR_TRANSPARENT);
             bd.clear();

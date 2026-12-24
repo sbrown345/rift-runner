@@ -4,92 +4,92 @@
   "device": "fenix9pro51mm",
   "costsFrom": "fenix9pro51mm",
   "timingsFrom": "fenix9pro51mm, firmware 8.26 (Connect IQ 6.0.4), measured 2026-12-21",
-  "frames": 86,
-  "watchMs": 3799.367189408429,
-  "frameP95Ms": 47.62,
+  "frames": 83,
+  "watchMs": 3814.8032130761185,
+  "frameP95Ms": 51.23,
   "totals": {
-    "bytecodeMs": 25.421187790697466,
-    "nativeMs": 12.492365706887586,
-    "totalMs": 37.91355349758505
+    "bytecodeMs": 27.443695060240728,
+    "nativeMs": 12.707691177329934,
+    "totalMs": 40.151386237570655
   },
   "rows": [
     {
       "key": "(no bytecode caller)",
-      "bytecodeMs": 0.00007325581395348845,
+      "bytecodeMs": 0.00007337349397590368,
       "nativeMs": 0,
-      "totalMs": 0.00007325581395348845
+      "totalMs": 0.00007337349397590368
     },
     {
       "key": "RiftDelegate.onKeyPressed",
-      "bytecodeMs": 0.0028246511627906985,
-      "nativeMs": 0.00042883720930232563,
-      "totalMs": 0.003253488372093024
+      "bytecodeMs": 0.002926746987951808,
+      "nativeMs": 0.0004443373493975904,
+      "totalMs": 0.0033710843373493983
     },
     {
       "key": "RiftView.action",
-      "bytecodeMs": 0.003948372093023256,
+      "bytecodeMs": 0.0040910843373493985,
       "nativeMs": 0,
-      "totalMs": 0.003948372093023256
+      "totalMs": 0.0040910843373493985
     },
     {
       "key": "RiftView.buzz",
-      "bytecodeMs": 0.0042558139534883705,
-      "nativeMs": 0.07008906976744186,
-      "totalMs": 0.07434488372093023
+      "bytecodeMs": 0.004409638554216866,
+      "nativeMs": 0.07262240963855421,
+      "totalMs": 0.07703204819277108
     },
     {
       "key": "RiftView.crossRow",
-      "bytecodeMs": 0.015102441860465115,
+      "bytecodeMs": 0.027758072289156676,
       "nativeMs": 0,
-      "totalMs": 0.015102441860465115
+      "totalMs": 0.027758072289156676
     },
     {
       "key": "RiftView.drawObj",
-      "bytecodeMs": 3.566543372093,
-      "nativeMs": 1.3012845348837205,
-      "totalMs": 4.8678279069767205
+      "bytecodeMs": 5.031614698795158,
+      "nativeMs": 1.818068192771072,
+      "totalMs": 6.84968289156623
     },
     {
       "key": "RiftView.drawParts",
-      "bytecodeMs": 0.3579086046511624,
-      "nativeMs": 0.2649058139534886,
-      "totalMs": 0.6228144186046511
+      "bytecodeMs": 0.35116060240963853,
+      "nativeMs": 0.2673861445783136,
+      "totalMs": 0.6185467469879522
     },
     {
       "key": "RiftView.drawShip",
-      "bytecodeMs": 0.48997139534883893,
-      "nativeMs": 0.2477242591742315,
-      "totalMs": 0.7376956545230704
+      "bytecodeMs": 0.5019913253012064,
+      "nativeMs": 0.25350211762290614,
+      "totalMs": 0.7554934429241126
     },
     {
       "key": "RiftView.drawSpeaker",
-      "bytecodeMs": 0.026430000000000037,
+      "bytecodeMs": 0.026430000000000026,
       "nativeMs": 0,
-      "totalMs": 0.026430000000000037
+      "totalMs": 0.026430000000000026
     },
     {
       "key": "RiftView.genRow",
-      "bytecodeMs": 0.2716660465116287,
+      "bytecodeMs": 0.33190879518072247,
       "nativeMs": 0,
-      "totalMs": 0.2716660465116287
+      "totalMs": 0.33190879518072247
     },
     {
       "key": "RiftView.govern",
-      "bytecodeMs": 0.14899732558139558,
+      "bytecodeMs": 0.14917325301204842,
       "nativeMs": 0,
-      "totalMs": 0.14899732558139558
+      "totalMs": 0.14917325301204842
     },
     {
       "key": "RiftView.halfFill",
-      "bytecodeMs": 4.51875988372089,
-      "nativeMs": 5.85658034883721,
-      "totalMs": 10.3753402325581
+      "bytecodeMs": 4.714680843373459,
+      "nativeMs": 5.716394819277117,
+      "totalMs": 10.431075662650574
     },
     {
       "key": "RiftView.halfProject",
-      "bytecodeMs": 7.144176279069654,
+      "bytecodeMs": 7.102233614457697,
       "nativeMs": 0,
-      "totalMs": 7.144176279069654
+      "totalMs": 7.102233614457697
     },
     {
       "key": "RiftView.hookDc",
@@ -99,75 +99,75 @@
     },
     {
       "key": "RiftView.hud",
-      "bytecodeMs": 1.2569650000000068,
-      "nativeMs": 1.4538693567665082,
-      "totalMs": 2.7108343567665147
+      "bytecodeMs": 1.4168998795180763,
+      "nativeMs": 1.640218270492686,
+      "totalMs": 3.057118150010762
     },
     {
       "key": "RiftView.lightRow",
-      "bytecodeMs": 0.1556096511627908,
+      "bytecodeMs": 0.17341373493975965,
       "nativeMs": 0,
-      "totalMs": 0.1556096511627908
+      "totalMs": 0.17341373493975965
     },
     {
       "key": "RiftView.music",
-      "bytecodeMs": 0.10594000000000013,
+      "bytecodeMs": 0.10594000000000012,
       "nativeMs": 0,
-      "totalMs": 0.10594000000000013
+      "totalMs": 0.10594000000000012
     },
     {
       "key": "RiftView.onUpdate",
-      "bytecodeMs": 0.4851400000000026,
-      "nativeMs": 0.026349999999999995,
-      "totalMs": 0.5114900000000027
+      "bytecodeMs": 0.485140000000001,
+      "nativeMs": 0.02634999999999999,
+      "totalMs": 0.511490000000001
     },
     {
       "key": "RiftView.placeObj",
-      "bytecodeMs": 0.04536534883720933,
+      "bytecodeMs": 0.05293927710843379,
       "nativeMs": 0,
-      "totalMs": 0.04536534883720933
+      "totalMs": 0.05293927710843379
     },
     {
       "key": "RiftView.render",
-      "bytecodeMs": 0.19231755813953502,
+      "bytecodeMs": 0.21091469879518096,
       "nativeMs": 0.009220000000000018,
-      "totalMs": 0.20153755813953506
+      "totalMs": 0.220134698795181
     },
     {
       "key": "RiftView.renderFull",
-      "bytecodeMs": 3.9811723255813543,
-      "nativeMs": 3.2224111607142842,
-      "totalMs": 7.2035834862956385
+      "bytecodeMs": 3.9703877108433074,
+      "nativeMs": 2.8225404778672054,
+      "totalMs": 6.792928188710513
     },
     {
       "key": "RiftView.rnd",
-      "bytecodeMs": 0.04822906976744192,
+      "bytecodeMs": 0.047946385542168735,
       "nativeMs": 0,
-      "totalMs": 0.04822906976744192
+      "totalMs": 0.047946385542168735
     },
     {
       "key": "RiftView.setMult",
-      "bytecodeMs": 0.009972790697674419,
+      "bytecodeMs": 0.01404409638554217,
       "nativeMs": 0,
-      "totalMs": 0.009972790697674419
+      "totalMs": 0.01404409638554217
     },
     {
       "key": "RiftView.sfx",
-      "bytecodeMs": 0.0028918604651162797,
+      "bytecodeMs": 0.0038953012048192777,
       "nativeMs": 0,
-      "totalMs": 0.0028918604651162797
+      "totalMs": 0.0038953012048192777
     },
     {
       "key": "RiftView.soundIsOn",
-      "bytecodeMs": 0.0028918604651162797,
+      "bytecodeMs": 0.0038953012048192777,
       "nativeMs": 0,
-      "totalMs": 0.0028918604651162797
+      "totalMs": 0.0038953012048192777
     },
     {
       "key": "RiftView.spawn",
-      "bytecodeMs": 0.04349488372093015,
+      "bytecodeMs": 0.04135421686746995,
       "nativeMs": 0,
-      "totalMs": 0.04349488372093015
+      "totalMs": 0.04135421686746995
     },
     {
       "key": "RiftView.speakerAt",
@@ -177,47 +177,53 @@
     },
     {
       "key": "RiftView.step",
-      "bytecodeMs": 2.32144534883721,
+      "bytecodeMs": 2.4376303614457915,
       "nativeMs": 0,
-      "totalMs": 2.32144534883721
+      "totalMs": 2.4376303614457915
     },
     {
       "key": "RiftView.syncZones",
-      "bytecodeMs": 0.056830000000000075,
+      "bytecodeMs": 0.05683000000000008,
       "nativeMs": 0,
-      "totalMs": 0.056830000000000075
+      "totalMs": 0.05683000000000008
     },
     {
       "key": "RiftView.tick0",
-      "bytecodeMs": 0.044274418604651214,
-      "nativeMs": 0.013167441860465107,
-      "totalMs": 0.057441860465116325
+      "bytecodeMs": 0.045874698795180774,
+      "nativeMs": 0.013643373493975893,
+      "totalMs": 0.05951807228915667
     },
     {
       "key": "RiftView.tick1",
-      "bytecodeMs": 0.0325651162790698,
-      "nativeMs": 0.013167441860465107,
-      "totalMs": 0.045732558139534904
+      "bytecodeMs": 0.03374216867469883,
+      "nativeMs": 0.013643373493975893,
+      "totalMs": 0.04738554216867472
     },
     {
       "key": "RiftView.tick2",
-      "bytecodeMs": 0.0325651162790698,
-      "nativeMs": 0.013167441860465107,
-      "totalMs": 0.045732558139534904
+      "bytecodeMs": 0.03374216867469883,
+      "nativeMs": 0.013643373493975893,
+      "totalMs": 0.04738554216867472
+    },
+    {
+      "key": "RiftView.txt",
+      "bytecodeMs": 0.0077930120481927555,
+      "nativeMs": 0.04001428725075301,
+      "totalMs": 0.04780729929894577
     }
   ],
   "findings": [
     {
       "kind": "inputLatency",
       "count": 4,
-      "where": "release enter at 9547.01 ms",
+      "where": "release enter at 9539.54 ms",
       "stats": {
-        "deliveredP50Ms": 32.05,
-        "deliveredMaxMs": 37.78,
-        "shownP50Ms": 75.63,
-        "shownMaxMs": 82.39
+        "deliveredP50Ms": 28.03,
+        "deliveredMaxMs": 46.73,
+        "shownP50Ms": 69.26,
+        "shownMaxMs": 92.78
       },
-      "detail": "4 of 8 inputs waited longer than one frame floor: press to delivery p50 32.05 ms, max 37.78 ms; press to first changed frame p50 75.63 ms, max 82.39 ms",
+      "detail": "4 of 8 inputs waited longer than one frame floor: press to delivery p50 28.03 ms, max 46.73 ms; press to first changed frame p50 69.26 ms, max 92.78 ms",
       "fix": "Input waits for the frame on the watch: a press during a long frame is delivered after it ends. Keep onUpdate under frameMin minus framePresent, or spread the work over several frames."
     }
   ]

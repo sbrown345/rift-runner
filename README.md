@@ -15,7 +15,7 @@ Rift Runner, a 3D canyon flyer for the Garmin fenix 9 Pro 51mm. Written in Monke
 
 **[Fly through the canyon (MP4)](docs/flight.mp4)** · Recorded in [monkeyjump](https://github.com/sbrown345/monkeyjump).
 
-The title is a picture from monkeyjump. The other stills use the simulator’s draw calls and a stand-in font. See “Checking it” below.
+The stills are pictures from monkeyjump. The film shows an older build, before the game had its own lettering and changing light.
 
 ## Playing
 
@@ -32,6 +32,8 @@ Fly down the canyon, collect crystals, miss the red spires. Three hits and you a
 | Hold UP, the menu gesture | options | options, and the run pauses |
 
 Crystals in a row raise the score multiplier. Scraping a wall or missing a crystal resets it. Blue pads refill boost. The left arc is boost energy, the right arc is speed.
+
+The light and the canyon change as you fly: dusk turns to night, dawn and day, then dusk again. Night is wide and low, dawn narrow and tall.
 
 The controls follow what monkeyjump measured on the fenix 9 Pro (firmware 7.22) in December 2026. A finger sliding over the screen costs the watch about 8 ms a drag event, enough to drop a scene this heavy below 10 fps, while a finger resting on a half costs nothing. So the screen steers by presses: two invisible `Selectable`s, one per half, are the only thing that hears a finger land. Every press does one thing, steer, wherever it lands. Holding a button is not a control, because a held DOWN opens the wearer's shortcut and a held UP the menu. Every launch starts silent. Tap the crossed-out speaker on the title or pause screen to turn sound on for that launch.
 
@@ -102,6 +104,7 @@ Monkey C is a bytecode VM, so the renderer is built around doing as little in by
 - "Back-face cull" in the options, off by default, makes the half mesh skip wall quads that face away. The far side of a ridge is always covered by a nearer face, so drawing it buys nothing. The test is the sign of the cross product of the quad's screen diagonals. It removes about a fifth of the terrain polygons in the simulator traces, but now that polygons are antialiased the test costs more bytecode time than the skipped polygons save (row 2 of [PERF-LEDGER.md](PERF-LEDGER.md)). The full mesh does not cull: its renderer has no stack room left for the extra locals.
 - "Flat walls", off by default, draws each wall of a half-mesh strip as one polygon in one colour, which halves the terrain polygons again. Those polygons are concave and can cross themselves, and whether the watch fills them correctly is not checked yet.
 - Terrain heights, slope lighting and objects are computed once per row as it enters the far edge, and kept in a 32-row ring. Only the mesh in use is lit, since lighting is most of what a new row costs. Switching meshes relights the rows on screen over three frames. A frame only looks colours up, through a fog palette indexed by distance.
+- The light changes in 12 steps, one every 24 rows of a run. `tools/mklight.ts` works out each step's fog palette, sky, sun height and canyon shape beforehand, as JSON in `resources/light`. A step loads as its first row is built at the far edge, so new land brings its light with it, and at most two palettes are held. The sky then follows one colour a frame.
 - Curves are a per-row shear, the old racing-game trick, so every row stays at one depth and needs one divide.
 - Fills use `setColor`, not `setFill`. In the simulator's watchdog accounting `setFill` costs about three times as much per call. That means opaque colours only, no alpha.
 - A run starts wherever the title fly-by is. Nothing is rebuilt on START.

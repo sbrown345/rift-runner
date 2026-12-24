@@ -1,0 +1,14 @@
+<resources>
+    <jsonData id="light0" filename="light0.json"/>
+    <jsonData id="light1" filename="light1.json"/>
+    <jsonData id="light2" filename="light2.json"/>
+    <jsonData id="light3" filename="light3.json"/>
+    <jsonData id="light4" filename="light4.json"/>
+    <jsonData id="light5" filename="light5.json"/>
+    <jsonData id="light6" filename="light6.json"/>
+    <jsonData id="light7" filename="light7.json"/>
+    <jsonData id="light8" filename="light8.json"/>
+    <jsonData id="light9" filename="light9.json"/>
+    <jsonData id="light10" filename="light10.json"/>
+    <jsonData id="light11" filename="light11.json"/>
+</resources>
