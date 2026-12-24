@@ -35,8 +35,14 @@ class RiftMenuDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.requestUpdate();
         } else if (id == 2006) {
             // only says why there are no sound files
+        } else if (id == OPT_SOUND) {
+            mView.setSound(item.isEnabled());
         } else {
             mView.setOpt(id, item.isEnabled());
+            if (id == OPT_MUSIC && item.isEnabled()) {
+                mView.setSound(true);
+                mView.mSoundItem.setEnabled(true);
+            }
         }
     }
 }

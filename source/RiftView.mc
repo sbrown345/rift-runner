@@ -217,6 +217,7 @@ class RiftView extends WatchUi.View {
     var mZones = null;
     var mZonesOn = false;
     var mSoundOn = false;   // every launch starts silent until the speaker is tapped
+    var mSoundItem = null;  // its switch in the options menu
     var mTilt = false;
     var mAx = 0;
     var mAx0 = 0;
@@ -1166,7 +1167,7 @@ class RiftView extends WatchUi.View {
 
     function speakerAt() {
         if (mState == ST_TITLE && mPerf < 0) { return [mW / 2, (mH * 8) / 100]; }
-        if (mState == ST_PAUSE) { return [mW / 2, (mH * 80) / 100]; }
+        if (mState == ST_PAUSE) { return [mW / 2, (mH * 76) / 100]; }
         return null;
     }
 
@@ -1178,15 +1179,18 @@ class RiftView extends WatchUi.View {
     //! what plays once it is on, so tapping a crossed-out speaker switches it on too.
     function tapSpeaker(x, y) {
         var p = speakerAt();
-        if (p == null || (p[0] - x).abs() > 40 || (p[1] - y).abs() > 40) { return false; }
-        if (soundIsOn()) {
-            mSoundOn = false;
-        } else {
-            mSoundOn = true;
-            if ((mOpt & OPT_SOUND) == 0) { setOpt(OPT_SOUND, true); }
-        }
+        if (p == null) { return false; }
+        // the words under it count as part of the button
+        var below = y - p[1], wide = below > 25 ? 120 : 40;
+        if ((p[0] - x).abs() > wide || below < -40 || below > (soundIsOn() ? 40 : 56)) { return false; }
+        setSound(!soundIsOn());
         WatchUi.requestUpdate();
         return true;
+    }
+
+    function setSound(on) {
+        mSoundOn = on;
+        if (on && (mOpt & OPT_SOUND) == 0) { setOpt(OPT_SOUND, true); }
     }
 
     function drawSpeaker(dc) {
@@ -1209,6 +1213,7 @@ class RiftView extends WatchUi.View {
             dc.drawLine(x + 5, y + 5, x + 15, y - 5);
         }
         dc.setPenWidth(1);
+        if (!on) { txt(dc, 8, y + 40, mSmall, optOn(OPT_MUSIC) ? "TAP FOR MUSIC" : "TAP FOR SOUND", 0xFFE070, 0x0A0620, 2); }
     }
 
     //! @return true when the press was consumed
@@ -1277,8 +1282,10 @@ class RiftView extends WatchUi.View {
 
     function buildMenu() {
         var m = new WatchUi.Menu2({:title => "Options"});
+        mSoundItem = new WatchUi.ToggleMenuItem("Sound", "Music, effects", OPT_SOUND, soundIsOn(), null);
+        m.addItem(mSoundItem);
+        m.addItem(new WatchUi.ToggleMenuItem("Music", "Off: effects only", OPT_MUSIC, optOn(OPT_MUSIC), null));
         m.addItem(new WatchUi.ToggleMenuItem("Half-res mesh", "A third of the polygons", OPT_HALF, optOn(OPT_HALF), null));
-        m.addItem(new WatchUi.ToggleMenuItem("Sound", "Effects", OPT_SOUND, optOn(OPT_SOUND), null));
         if (mAud != null) {
             m.addItem(new WatchUi.ToggleMenuItem("Sound files", "Off: tone beeps", OPT_WAV, optOn(OPT_WAV), null));
         } else {
@@ -1287,7 +1294,6 @@ class RiftView extends WatchUi.View {
         m.addItem(new WatchUi.MenuItem("Sound test", mTones ? "Press: three kinds" : "Watch tones are off", 2005, null));
         m.addItem(new WatchUi.ToggleMenuItem("Back-face cull", "Half mesh: skip hidden walls", OPT_CULL, optOn(OPT_CULL), null));
         m.addItem(new WatchUi.ToggleMenuItem("Flat walls", "Half mesh: one polygon a wall", OPT_FLAT, optOn(OPT_FLAT), null));
-        m.addItem(new WatchUi.ToggleMenuItem("Music", "Needs sound", OPT_MUSIC, optOn(OPT_MUSIC), null));
         if (mAud != null) {
             m.addItem(new WatchUi.ToggleMenuItem("Beeps over music", "Small effects as tones", OPT_BEEP, optOn(OPT_BEEP), null));
         }

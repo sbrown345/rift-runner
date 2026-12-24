@@ -35,7 +35,7 @@ Crystals in a row raise the score multiplier. Scraping a wall or missing a cryst
 
 The light and the canyon change as you fly: dusk turns to night, dawn and day, then dusk again. Night is wide and low, dawn narrow and tall.
 
-The controls follow what monkeyjump measured on the fenix 9 Pro (firmware 7.22) in December 2026. A finger sliding over the screen costs the watch about 8 ms a drag event, enough to drop a scene this heavy below 10 fps, while a finger resting on a half costs nothing. So the screen steers by presses: two invisible `Selectable`s, one per half, are the only thing that hears a finger land. Every press does one thing, steer, wherever it lands. Holding a button is not a control, because a held DOWN opens the wearer's shortcut and a held UP the menu. Every launch starts silent. Tap the crossed-out speaker on the title or pause screen to turn sound on for that launch.
+The controls follow what monkeyjump measured on the fenix 9 Pro (firmware 7.22) in December 2026. A finger sliding over the screen costs the watch about 8 ms a drag event, enough to drop a scene this heavy below 10 fps, while a finger resting on a half costs nothing. So the screen steers by presses: two invisible `Selectable`s, one per half, are the only thing that hears a finger land. Every press does one thing, steer, wherever it lands. Holding a button is not a control, because a held DOWN opens the wearer's shortcut and a held UP the menu. Every launch starts silent. Tap the crossed-out speaker, or TAP FOR MUSIC under it, on the title or pause screen to turn sound on for that launch. Sound and Music, the first two options, do the same.
 
 ## Options and the benchmark
 
