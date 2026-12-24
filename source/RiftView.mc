@@ -231,10 +231,14 @@ class RiftView extends WatchUi.View {
     var mHNow = null;   // the heading last read
     var mHPrev = 0.0;   // the heading when the last batch came
     var mHLog = 0;      // lines of heading against accelerometer logged
-    // text kept as bitmaps: score, multiplier, two stats lines, four title lines
-    var mTxB = new [8];
-    var mTxS = new [8];
-    var mTxW = [160, 80, 380, 380, 400, 180, 320, 340];
+    var mBig;
+    var mMid;
+    var mSmall;
+    // text kept as bitmaps: score, multiplier, two stats lines, then the lines
+    // of the title, the pause and the result: heading, small, middle, small, big
+    var mTxB = new [9];
+    var mTxS = new [9];
+    var mTxW = [160, 80, 380, 380, 400, 240, 320, 340, 260];
     var mTxOff = false; // no off-screen bitmaps on this device
     var mNoBmp = false; // trace builds: this frame is being dumped, so draw text as text
     var mDigs;          // pre-rendered '0'..'9' score digit bitmaps
@@ -384,6 +388,9 @@ class RiftView extends WatchUi.View {
             pts = new [(MAXM + 1) * 17];
             for (k = 0; k < pts.size(); k++) { pts[k] = [0, 0]; }
             mFq = [pts[0], pts[1], pts[18], pts[17]];
+            mBig = WatchUi.loadResource(Rez.Fonts.Big);
+            mMid = WatchUi.loadResource(Rez.Fonts.Mid);
+            mSmall = WatchUi.loadResource(Rez.Fonts.Small);
         } else if (i == 1) {
             quads = new [MAXM * 16];
             for (k = 0; k < MAXM * 16; k++) {
@@ -610,7 +617,7 @@ class RiftView extends WatchUi.View {
 
     function buildDigitSprites() {
         try {
-            var fh = Graphics.getFontHeight(Graphics.FONT_SMALL);
+            var fh = Graphics.getFontHeight(mMid);
             mDigH = fh;
             var digs = new [10];
             var dws = new [10];
@@ -618,13 +625,13 @@ class RiftView extends WatchUi.View {
             var tdc = tmp.getDc();
             for (var d = 0; d < 10; d++) {
                 var s = d.toString();
-                var dw = tdc.getTextWidthInPixels(s, Graphics.FONT_SMALL);
+                var dw = tdc.getTextWidthInPixels(s, mMid);
                 var bw = dw + 4;
                 var b = Graphics.createBufferedBitmap({:width => bw, :height => fh + 4}).get();
                 var bd = b.getDc();
                 bd.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
                 bd.clear();
-                bd.drawText(bw / 2, (fh + 4) / 2, Graphics.FONT_SMALL, s,
+                bd.drawText(bw / 2, (fh + 4) / 2, mMid, s,
                     Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
                 digs[d] = b;
                 dws[d] = dw;
@@ -2010,7 +2017,7 @@ class RiftView extends WatchUi.View {
         if (m != mMult) {
             if (m > mMult) { sfx(2, 1); }
             mMult = m;
-            mMultStr = (m > 1) ? "x" + m : "";
+            mMultStr = (m > 1) ? "X" + m : "";
         }
     }
 
@@ -2132,7 +2139,7 @@ class RiftView extends WatchUi.View {
             if (mLoad == 20 && mPerf >= 0) { perfBegin(); }
             dc.setColor(0xFFFFFF, 0x120A34);
             dc.clear();
-            txt(dc, 4, mH / 2, Graphics.FONT_LARGE, "RIFT RUNNER", 0xFFFFFF, 0xFF4080, 3);
+            txt(dc, 4, mH / 2, mBig, "RIFT RUNNER", 0xFFFFFF, 0xFF4080, 3);
             dc.setColor(0x40E0FF, -1);
             dc.setPenWidth(6);
             dc.drawArc(mW / 2, mH / 2, mW / 2 - 10, Graphics.ARC_CLOCKWISE, 90, 90 - mLoad * 18);
@@ -3502,19 +3509,21 @@ class RiftView extends WatchUi.View {
         dc.drawText(x, y, font, str, j);
     }
 
-    //! Centred text with a dark drop shadow so it reads over any terrain.
-    function label(dc, y, font, str, color) {
-        var x = mW / 2;
-        var j = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        dc.setColor(0x0A0620, -1);
-        dc.drawText(x + 2, y + 2, font, str, j);
-        dc.setColor(color, -1);
-        dc.drawText(x, y, font, str, j);
+    //! Dark shard across the screen, so text reads over any sky or terrain.
+    function plate(dc, top, bottom) {
+        var w = mW, t = 12;
+        dc.setAntiAlias(true);
+        dc.setColor(0xFF4080, 0);
+        dc.fillPolygon([[0, top + t - 4], [w, top - t - 4], [w, bottom - t + 4], [0, bottom + t + 4]]);
+        dc.setColor(0x120A34, 0);
+        dc.fillPolygon([[0, top + t], [w, top - t], [w, bottom - t], [0, bottom + t]]);
+        dc.setAntiAlias(false);
     }
 
     function hud(dc) {
         var w = mW, h = mH, cx = w / 2;
         var st = mState;
+        var over = st == ST_DEAD && mDeadT > 1.2;
 
         if (st != ST_TITLE) {
             if (mBoosting) {
@@ -3535,7 +3544,9 @@ class RiftView extends WatchUi.View {
                 dc.fillRectangle(0, 0, w, 16);
                 dc.fillRectangle(0, h - 16, w, 16);
             }
-            if (mArcBmps != null && !mNoBmp) {
+            if (over) {
+                // the result covers the arcs and shows the score
+            } else if (mArcBmps != null && !mNoBmp) {
                 var ab = mArcBmps;
                 var aw = mArcW, ay = mArcY, ah = mArcH;
                 var lh = (mEnergy * ah).toNumber();
@@ -3593,8 +3604,7 @@ class RiftView extends WatchUi.View {
                     dc.fillCircle(cx + (i - 1) * 26, h - 36, 8);
                 }
             }
-            if (st == ST_DEAD && mDeadT > 1.2) {
-                // the result below shows the score
+            if (over) {
             } else if (mDigs != null && !mNoBmp) {
                 var n = mScore;
                 var digs = mDigs, dws = mDigW, ds = mSx;
@@ -3620,26 +3630,29 @@ class RiftView extends WatchUi.View {
             } else {
                 var sc = mScoreStr;
                 if ((mFrame & 3) != 0 && mTxS[0] != null) { sc = mTxS[0]; }
-                txt(dc, 0, (h * 10) / 100, Graphics.FONT_SMALL, sc, 0xFFFFFF, -1, 0);
+                txt(dc, 0, (h * 10) / 100, mMid, sc, 0xFFFFFF, -1, 0);
             }
-            if (mMult > 1) { txt(dc, 1, (h * 18) / 100, Graphics.FONT_XTINY, mMultStr, 0x5CFFB0, -1, 0); }
+            if (mMult > 1) { txt(dc, 1, (h * 18) / 100, mSmall, mMultStr, 0x5CFFB0, -1, 0); }
         }
 
         if (st == ST_TITLE) {
-            txt(dc, 4, (h * 26) / 100, Graphics.FONT_LARGE, "RIFT RUNNER", 0xFFFFFF, 0xFF4080, 3);
-            txt(dc, 5, (h * 36) / 100, Graphics.FONT_XTINY, "BEST " + mBest, 0xFFC890, 0x0A0620, 2);
+            txt(dc, 4, (h * 26) / 100, mBig, "RIFT RUNNER", 0xFFFFFF, 0xFF4080, 3);
+            txt(dc, 5, (h * 36) / 100, mSmall, "BEST " + mBest, 0xFFC890, 0x0A0620, 2);
             if (((mTime >> 9) & 1) == 0) {
-                txt(dc, 6, (h * 76) / 100, Graphics.FONT_SMALL, "PRESS START", 0xFFFFFF, 0x0A0620, 2);
+                txt(dc, 6, (h * 76) / 100, mMid, "PRESS START", 0xFFFFFF, 0x0A0620, 2);
             }
-            txt(dc, 7, (h * 86) / 100, Graphics.FONT_XTINY, "HOLD UP: OPTIONS", 0x9FE8FF, 0x0A0620, 2);
+            txt(dc, 7, (h * 86) / 100, mSmall, "HOLD UP: OPTIONS", 0x9FE8FF, 0x0A0620, 2);
         } else if (st == ST_PAUSE) {
-            label(dc, (h * 44) / 100, Graphics.FONT_LARGE, "PAUSED", 0xFFFFFF);
-            label(dc, (h * 56) / 100, Graphics.FONT_XTINY, "START resume  BACK quit", 0x9FE8FF);
-        } else if (st == ST_DEAD && mDeadT > 1.2) {
-            label(dc, (h * 37) / 100, Graphics.FONT_LARGE, "WRECKED", 0xFF4080);
-            label(dc, (h * 49) / 100, Graphics.FONT_MEDIUM, mScoreStr, 0xFFFFFF);
-            label(dc, (h * 58) / 100, Graphics.FONT_XTINY, mNewBest ? "NEW BEST" : "BEST " + mBest, 0xFFC890);
-            label(dc, (h * 66) / 100, Graphics.FONT_XTINY, "START to retry", 0x9FE8FF);
+            plate(dc, (h * 33) / 100, (h * 65) / 100);
+            txt(dc, 4, (h * 42) / 100, mBig, "PAUSED", 0xFFFFFF, 0xFF4080, 3);
+            txt(dc, 7, (h * 52) / 100, mSmall, "START: RESUME", 0x9FE8FF, -1, 0);
+            txt(dc, 5, (h * 58) / 100, mSmall, "BACK: QUIT", 0x9FE8FF, -1, 0);
+        } else if (over) {
+            plate(dc, (h * 29) / 100, (h * 73) / 100);
+            txt(dc, 4, (h * 38) / 100, mBig, "WRECKED", 0xFF4080, -1, 0);
+            txt(dc, 8, (h * 50) / 100, mBig, mScoreStr, 0xFFFFFF, -1, 0);
+            txt(dc, 5, (h * 60) / 100, mSmall, mNewBest ? "NEW BEST" : "BEST " + mBest, 0xFFC890, -1, 0);
+            txt(dc, 7, (h * 67) / 100, mSmall, "START: RETRY", 0x9FE8FF, -1, 0);
         }
         drawSpeaker(dc);
 

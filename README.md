@@ -63,6 +63,14 @@ To rebuild the sound files:
 bun tools/mksound.ts
 ```
 
+## Lettering
+
+The title, score and messages use the game's own slanted font in three sizes. The big size has a rift cut through every letter. `tools/mkfont.ts` draws it from stroke lists into `resources/fonts`:
+
+```sh
+bun tools/mkfont.ts
+```
+
 ## Building
 
 ```sh
