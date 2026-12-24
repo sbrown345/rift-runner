@@ -91,6 +91,8 @@ mj run bin/release/Rift.prg "wait 2s; press enter; wait 3s; shot out/run.png"
 mj perf-suite perf.json    # compare frame times with perf/
 ```
 
+`mj web . out/rift.html --build --debug` makes a page to play in a browser, and its DevTools have three extra tabs. Course maps the canyon from above with what is about to arrive and where the ship is heading, Canyon shows the whole world and the watch's view of it from outside, and Picture builds the frame up layer by layer.
+
 ## How it stays fast
 
 Monkey C is a bytecode VM, so the renderer is built around doing as little in bytecode as possible and leaving pixels to the native `fillPolygon`.
